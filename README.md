@@ -12,7 +12,7 @@ Nog lives in a family's Telegram group. After dinner he asks each person, in pri
 
 It is for people who love each other and no longer live in the same house, whose group chat has turned into good mornings and forwarded videos.
 
-**Where it is today.** The [public page](https://nog-home-canx3.sprites.app) runs on Fly.io: whisper something about a made-up family, and about 40 seconds later there is a phone on a Sprite of its own. The family's day in Telegram works in tests, against a stand-in, and has not been played by a real family yet. [`handover.md`](handover.md) says exactly what has been tried and what hasn't.
+**Where it is today.** The [public page](https://nog-home-canx3.sprites.app) runs on Fly.io: whisper something about a made-up family, and about 40 seconds later there is a phone on a Sprite of its own. Nog is connected to the real Telegram, but no real family has played a day with him yet. [`handover.md`](handover.md) says exactly what has been tried and what hasn't.
 
 Being built for [Fly.io Hack-mas](https://fly.io/hackmas/).
 
@@ -25,7 +25,35 @@ npm install
 npm run rehearse
 ```
 
-That plays a morning with a pretend Telegram and a pretend model, and prints the address of the page and of a phone. To give your own family a Nog, follow [`SETUP.md`](SETUP.md), or hand it to a coding agent.
+That plays a morning with a pretend Telegram and a pretend model, and prints the address of the page and of a phone.
+
+## Set up your own Nog
+
+He runs on your own Fly.io account, so your family's secrets stay with you. You need Fly.io, Telegram, Node 22.13 or newer, and a group of at least three people.
+
+1. **Make a bot.** Send `/newbot` to [@BotFather](https://t.me/BotFather) in Telegram, and keep the token it gives you.
+2. **Add two connectors** in the Fly.io dashboard, both with Sprite access set to the name prefix `nog-home`:
+
+   | | Telegram | The models |
+   | --- | --- | --- |
+   | Kind | Custom API, called `Telegram` | OpenRouter, with some credit |
+   | Address | `https://api.telegram.org` | |
+   | Where the token goes | URL path, with the template `/bot{token}` | |
+
+3. **Make a Sprites token** for your organisation in the dashboard. A day is long enough.
+4. **Fill in the settings and deploy:**
+
+   ```sh
+   cp .env.example .env     # then fill in SPRITES_TOKEN, NOG_ORG and NOG_ZONE
+   node --env-file=.env scripts/deploy.js
+   ```
+
+   It tries every part for real, and each line says PASS or FAIL.
+5. **Open the `t.me` link it prints**, and pick your group. Everybody taps **Come in**, and he takes it from there.
+
+You can choose when he tells everybody whose phone it was (`NOG_EVENING`), your time zone (`NOG_ZONE`) and which models write (`NOG_WRITER` and others). How he talks is in [`src/words.js`](src/words.js), in plain English.
+
+Using a coding agent? Give it this repository and say: *"Follow SETUP.md, and stop at every step marked person."* [`SETUP.md`](SETUP.md) also says what to do about each FAIL, and how to remove him.
 
 ## How it works
 
