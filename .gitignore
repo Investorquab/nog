@@ -1,0 +1,11 @@
+private/
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+*.db
+*.sqlite*
+*.pem
+id_*
+nog-test-*.txt
