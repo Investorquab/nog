@@ -9,8 +9,8 @@ For whoever picks this up next. Kept up to date with what is true, not what is p
 | | |
 | --- | --- |
 | The whole day: whisper, write, find, guess, reveal, throw away | Built. Passes against stand-ins |
-| The public page with a made-up family | Built. Played through in Chrome at 320 to 1280 px, and by keyboard |
-| A visitor whispers and gets a real phone | **Works on Fly.io.** Three timed on 28 December: 34, 34 and 43 seconds, with pictures |
+| The public page with a made-up family | **Live on Fly.io.** Played through in Chrome at 320 to 1280 px, and by keyboard |
+| A visitor whispers and gets a real phone | **Works on Fly.io.** Four timed on 28 December: 29 to 43 seconds, with pictures. One of them was in a phone-sized browser on a slowed connection |
 | `scripts/deploy.js` | Works. About 25 seconds to update him |
 | Telegram through a Fly.io connector | Nog reaches Telegram, which answers 404: the connector doesn't put the token in the path yet |
 | Models through a connector | Works, through a Custom API connector. OpenRouter's own has not been tried |
