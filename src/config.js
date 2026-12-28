@@ -1,0 +1,32 @@
+// Every setting, read once from the environment. None of them is a key: those stay in Fly.io's connectors.
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+const number = (v, or) => (v !== undefined && v !== '' && Number.isFinite(Number(v)) ? Number(v) : or);
+
+export function config(env = process.env) {
+  const port = number(env.PORT, 8080);
+  return {
+    port,
+    base: (env.NOG_BASE || `http://localhost:${port}`).replace(/\/+$/, ''),
+    data: path.resolve(env.NOG_DATA || path.join(ROOT, 'data')),
+    org: env.NOG_ORG || '',
+    seed: env.NOG_SEED || 'nog-phone',
+    blank: env.NOG_BLANK || '',
+    zone: env.NOG_ZONE || 'UTC',
+    evening: env.NOG_EVENING || '20:00',
+    gateway: env.NOG_GATEWAY || 'http://sprite.internal/v1/gateway/list',
+    socket: env.NOG_SOCKET || '/.sprite/api.sock',
+    writer: env.NOG_WRITER || 'anthropic/claude-opus-5.6',
+    listener: env.NOG_LISTENER || 'anthropic/claude-haiku-5.5',
+    painter: env.NOG_PAINTER ?? 'google/gemini-3.1-flash-lite-image',
+    source: env.NOG_SOURCE || '',
+    // What strangers on the public page may cost in a day.
+    demoPerDay: number(env.NOG_DEMO_PER_DAY, 60),
+    demoPerPerson: number(env.NOG_DEMO_PER_PERSON, 4),
+    demoWriter: env.NOG_DEMO_WRITER || 'anthropic/claude-sonnet-5.6',
+    pause: number(env.NOG_PAUSE_MS, 5000),
+  };
+}
