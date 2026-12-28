@@ -2,7 +2,7 @@
 
 An internal review, not one by an outside firm. Everything here ran against the stand-ins in [`test/fakes.js`](test/fakes.js). **Nothing here has been attacked on Fly.io or on the real Telegram yet.**
 
-Last run: 28 December 2026. `npm run check`: 30 tests, 30 pass.
+Last run: 28 December 2026. `npm run check`: 31 tests, 31 pass.
 
 ## What there is to protect
 
@@ -41,6 +41,7 @@ Last run: 28 December 2026. `npm run check`: 30 tests, 30 pass.
 | N-1 | Medium | A request body of `null` crashed the handler. Telegram would have sent that update again and again | Bodies that aren't objects get a 400 |
 | N-2 | Low | A model answering with an object instead of a sentence put `[object Object]` in the chat | Only text is ever said |
 | N-3 | Low | Visitors to the public page were given a seat that belonged to "Mum", so the page greeted them by that name | Their seat belongs to nobody |
+| N-4 | Medium | Two people tapping "Everybody has guessed" at the same moment would have got the reveal twice | Writing, finding and revealing now wait for each other |
 
 ## Known, and left
 
