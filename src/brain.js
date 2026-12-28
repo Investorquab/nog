@@ -1,4 +1,4 @@
-// The models, through the OpenRouter connector. They write, read and draw. They never decide anything:
+// The models, through a connector that speaks the OpenAI way, as OpenRouter does. They write, read and draw. They never decide anything:
 // whatever comes back is checked by plain code before anybody sees it.
 import { pause } from './telegram.js';
 
@@ -11,21 +11,21 @@ export class Brain {
     this.spent = 0;
   }
 
-  async ask(model, system, user, { most = 4000, heat, tries = 3, wait = 150_000 } = {}) {
+  async ask(model, system, user, { most = 4000, tries = 3, wait = 150_000 } = {}) {
     let last;
     for (let i = 0; i < tries; i++) {
       if (i) await pause(800 * 2 ** i);
       try {
-        const r = await this.fetch(`${this.base}/v1/messages`, {
-          method: 'POST', headers: { 'content-type': 'application/json', 'anthropic-version': '2023-06-01' },
-          body: JSON.stringify({ model, max_tokens: most, system, messages: [{ role: 'user', content: user }], ...(heat === undefined ? {} : { temperature: heat }) }),
+        const r = await this.fetch(`${this.base}/v1/chat/completions`, {
+          method: 'POST', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ model, max_tokens: most, messages: [{ role: 'system', content: system }, { role: 'user', content: user }] }),
           signal: AbortSignal.timeout(wait),
         });
         const a = await r.json().catch(() => ({}));
-        const text = (a.content ?? []).filter((c) => c.type === 'text').map((c) => c.text).join('');
+        const said = a.choices?.[0]?.message?.content, text = typeof said === 'string' ? said : '';
         if (r.ok && text) { this.spent += a.usage?.cost ?? 0; return text; }
         last = new Error(`${model}: ${r.status} ${a.error?.message ?? 'empty answer'}`);
-        if ([400, 401, 402, 403, 404].includes(r.status)) break;
+        if ([400, 401, 402, 403].includes(r.status)) break; // a 404 can be a busy model, so that one is tried again
       } catch (e) { last = e; }
     }
     throw last;

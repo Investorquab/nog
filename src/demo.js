@@ -32,8 +32,9 @@ export class Demo {
     this.s.run("delete from kv where k like 'demo:%' and k not like ?", `demo:${day}%`);
     if ((this.s.get(who) ?? 0) >= this.c.demoPerPerson) return { error: 'You have had your share for today. Nog has a family to look after.' };
     if ((this.s.get(all) ?? 0) >= this.c.demoPerDay) return { error: 'Nog has written enough for strangers today. The phone above still works.' };
+    if (this.c.demoEver && (this.s.get('strangers') ?? 0) >= this.c.demoEver) return { error: 'Nog has run out of paper for strangers. The phone above still works.' };
     if (this.busy >= AT_ONCE) return { error: 'He is writing for somebody else. Try again in a minute.' };
-    this.s.set(who, (this.s.get(who) ?? 0) + 1); this.s.set(all, (this.s.get(all) ?? 0) + 1);
+    this.s.set(who, (this.s.get(who) ?? 0) + 1); this.s.set(all, (this.s.get(all) ?? 0) + 1); this.s.set('strangers', (this.s.get('strangers') ?? 0) + 1);
     const id = randomBytes(12).toString('base64url'), job = { stage: 'listening', at: Date.now() };
     this.jobs.set(id, job);
     this.busy++;

@@ -19,12 +19,15 @@ export function config(env = process.env) {
     evening: env.NOG_EVENING || '20:00',
     gateway: env.NOG_GATEWAY || 'http://sprite.internal/v1/gateway/list',
     socket: env.NOG_SOCKET || '/.sprite/api.sock',
+    // Which connector the models are behind: part of its name or its address.
+    brain: (env.NOG_BRAIN || 'openrouter').toLowerCase(),
     writer: env.NOG_WRITER || 'anthropic/claude-opus-5.6',
     listener: env.NOG_LISTENER || 'anthropic/claude-haiku-5.5',
     painter: env.NOG_PAINTER ?? 'google/gemini-3.1-flash-lite-image',
     source: env.NOG_SOURCE || '',
     // What strangers on the public page may cost in a day.
     demoPerDay: number(env.NOG_DEMO_PER_DAY, 60),
+    demoEver: number(env.NOG_DEMO_EVER, 0),
     demoPerPerson: number(env.NOG_DEMO_PER_PERSON, 4),
     demoWriter: env.NOG_DEMO_WRITER || 'anthropic/claude-sonnet-5.6',
     pause: number(env.NOG_PAUSE_MS, 5000),

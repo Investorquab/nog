@@ -49,13 +49,13 @@ export class Models {
   };
   handler = async (req, res) => {
     const b = await read(req);
-    if (req.url === '/v1/chat/completions') { const src = this.painter(b.messages[0].content); return reply(res, 200, { choices: [{ message: { images: src ? [{ image_url: { url: src } }] : [] } }] }); }
-    if (req.url !== '/v1/messages') return reply(res, 404, {});
-    const user = b.messages[0].content, who = b.system.includes('Tonight you write') ? 'writer' : b.system.includes('Somebody found a phone') ? 'reader' : b.system.includes('"kind":"secret"') ? 'listener' : 'group';
+    if (req.url !== '/v1/chat/completions') return reply(res, 404, {});
+    if (b.modalities) { const src = this.painter(b.messages[0].content); return reply(res, 200, { choices: [{ message: { images: src ? [{ image_url: { url: src } }] : [] } }] }); }
+    const [system, user] = b.messages.map((m) => m.content), who = system.includes('Tonight you write') ? 'writer' : system.includes('Somebody found a phone') ? 'reader' : system.includes('"kind":"secret"') ? 'listener' : 'group';
     this.asked.push({ who, model: b.model, user });
     let a = await this[who](user);
     if (a?.status) return reply(res, a.status, { error: { message: a.message } });
-    reply(res, 200, { content: [{ type: 'text', text: typeof a === 'string' ? a : `Here:\n\`\`\`json\n${JSON.stringify(a)}\n\`\`\`` }] });
+    reply(res, 200, { choices: [{ message: { content: typeof a === 'string' ? a : `Here:\n\`\`\`json\n${JSON.stringify(a)}\n\`\`\`` } }] });
   };
 }
 
@@ -67,7 +67,7 @@ export class Platform {
     const bad = this.fail?.(action, name);
     if (bad) return reply(res, bad.status, bad.body);
     if (action === 'fork') {
-      if (name !== 'nog-phone' || b.checkpoint_id !== 'blank-1') return reply(res, 404, { error: 'not_found' });
+      if (name !== 'nog-phone' || b.id !== 'blank-1') return reply(res, 404, { error: 'not_found' });
       const phone = new Phone(null), a = await listen(door(phone)), l = await listen(look(phone));
       this.phones.set(b.new_sprite_name, { phone, door: a, look: l }); this.made.push(b.new_sprite_name);
       return reply(res, 200, { type: 'sprite_forked' });

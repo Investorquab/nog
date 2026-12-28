@@ -18,7 +18,7 @@ else await attempt('Telegram', async () => {
   if (h.url !== `${c.base}/tg`) throw new Error(`messages go to ${h.url || 'nowhere'}, not here`);
   return `talking as @${me.username}, messages arrive here${h.last_error_message ? ` (last problem: ${h.last_error_message})` : ''}`;
 });
-if (!brain) fail('Models: this Sprite can\'t see the OpenRouter connector.');
+if (!brain) fail(`Models: this Sprite can't see a connector called ${c.brain}.`);
 else {
   for (const [what, m] of [['Writer', c.writer], ['Listener', c.listener]]) await attempt(what, async () => { await brain.ask(m, 'Answer with one word.', 'Say hello.', { most: 200, tries: 1 }); return m; });
   if (c.painter) await attempt('Pictures', async () => { const b = await brain.draw('A red pot on a kitchen table. No writing.'); if (!b) throw new Error(`${c.painter} drew nothing. Phones will say what the picture shows instead.`); return `${c.painter}, ${Math.round(b.length / 1024)} kB`; });

@@ -47,7 +47,7 @@ export class Sprites {
   /** Forks the empty phone, puts today's in it, and says where it is. */
   async make(what) {
     const name = `nog-phone-${randomBytes(5).toString('hex')}`;
-    await this.control(this.seed, 'fork', { checkpoint_id: this.blank, new_sprite_name: name }, /already|exists/i);
+    await this.control(this.seed, 'fork', { id: this.blank, new_sprite_name: name }, /already|exists/i);
     try {
       let last;
       for (let i = 0; i < 6; i++) {

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { request } from 'node:http';
 import { goodPhone, world } from './fakes.js';
 import { banned, faults, shape } from '../src/check.js';
-import { parse } from '../src/brain.js';
+import { Brain, parse } from '../src/brain.js';
 
 const raw = (site, path, method = 'GET') => new Promise((ok) => { const u = new URL(site); request({ host: u.hostname, port: u.port, path, method }, (r) => { let t = ''; r.on('data', (c) => (t += c)).on('end', () => ok({ status: r.statusCode, text: t })); }).end(); });
 
@@ -187,6 +187,23 @@ test('visitors get a real phone, a few times, and never for a cruel whisper', as
   assert.match((await ask('Dad', 'he hums the news at breakfast')).error, /had your share/);
   await w.demo.end([...w.demo.jobs.values()][0]);
   assert.equal(w.plat.dropped.length, 1);
+});
+
+test('strangers have an end, whatever the day', async () => {
+  const w = await world({ NOG_DEMO_EVER: '1' });
+  const ask = async () => (await fetch(`${w.site}/demo`, { method: 'POST', body: JSON.stringify({ about: 'Mum', text: 'she waters the plastic plants' }) })).json();
+  assert.ok((await ask()).id);
+  assert.match((await ask()).error, /run out of paper/);
+});
+
+test('a model that is missing for a moment is asked again, and a refusal is not', async () => {
+  const say = async (statuses) => {
+    let n = 0;
+    const b = new Brain('http://x/v1', {}, async () => { const s = statuses[n++]; return new Response(JSON.stringify(s === 200 ? { choices: [{ message: { content: 'hello' } }] } : {}), { status: s }); });
+    return [await b.ask('m', 's', 'u').catch((e) => e.message), n];
+  };
+  assert.deepEqual(await say([404, 200]), ['hello', 2]);
+  assert.deepEqual(await say([402, 200]), ['m: 402 empty answer', 1]);
 });
 
 test('a phone is cut down to the parts we know', () => {

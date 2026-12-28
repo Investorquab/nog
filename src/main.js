@@ -17,7 +17,7 @@ export async function build(c = config(), over = {}) {
   const log = over.log ?? ((l) => console.log(`${new Date().toISOString()} ${l}`));
   const store = over.store ?? new Store(c.data);
   const list = over.connections ?? (await connectors(c.gateway));
-  const tg = find(list, 'telegram'), ai = find(list, 'openrouter');
+  const tg = find(list, 'telegram'), ai = find(list, c.brain);
   const real = c.blank && (existsSync(c.socket) || /^https?:/.test(c.socket));
   const brain = ai ? new Brain(ai, { listener: c.listener, painter: c.painter }) : null;
   const sprites = over.sprites ?? (real ? new Sprites({ ...c }) : null);
