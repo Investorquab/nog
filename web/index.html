@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nog found a phone</title>
+<meta name="description" content="Every night your family whispers secrets to Nog. Every morning he finds a phone, and you guess whose it is.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M12 22h36l-4 36H16z' fill='%23d3222f'/%3E%3Cellipse cx='30' cy='20' rx='24' ry='12' fill='%23fff6d8' stroke='%231f1a17' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="look.css">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<div class="table">
+  <main id="play">
+    <ol class="steps" id="steps"><li>Last night</li><li>This morning</li><li>Tonight</li></ol>
+    <div id="toy"></div>
+  </main>
+  <aside>
+    <section class="paper" id="whisper">
+      <h2>Whisper something yourself</h2>
+      <p>Tell Nog one more thing about this made-up family. He writes a new phone out of it while you wait, and gives it a computer of its own.</p>
+      <form id="form">
+        <fieldset><legend>Who is it about?</legend><div class="pick" id="pick"></div></fieldset>
+        <label for="text">What do they do?</label>
+        <textarea id="text" name="text" rows="2" maxlength="200" placeholder="She waters the plastic plants" required></textarea>
+        <button class="big" id="go">Tell Nog</button>
+      </form>
+      <div id="wait" role="status" aria-live="polite"></div>
+    </section>
+    <section class="paper">
+      <h2>Get him for your own family</h2>
+      <p>Nog lives in your Telegram group. You need three people who know each other too well, and a Fly.io account of your own for him to live on.</p>
+      <p>Each day is the same. After dinner he asks everybody, in private, for something funny that somebody else does. At night he writes. In the morning there is a phone.</p>
+      <a class="big" id="setup" href="#setup" hidden>How to set him up</a>
+    </section>
+    <section class="paper">
+      <h2>What he does with a secret</h2>
+      <p>Only your own Nog has it, on your own account. You can take it back any time before it comes out. He says who told, that is the game, and he tells you so before you start.</p>
+      <p>He puts back anything about health, bodies, money, faith or love. The phone itself never knows whose it is.</p>
+      <p>Send him <b>/stop</b> and he forgets you, and everything anybody told him about you.</p>
+    </section>
+  </aside>
+</div>
+<script type="module" src="site.js"></script>
+</body>
+</html>

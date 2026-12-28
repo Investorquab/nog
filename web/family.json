@@ -1,0 +1,176 @@
+{
+ "people": [
+  {
+   "name": "Mum",
+   "who": "Never late. The kitchen is hers.",
+   "secrets": [
+    "She has kept the good plates for visitors since 2009 and no visitor has ever been good enough",
+    "Her voice notes are four minutes long and the first three are greetings"
+   ]
+  },
+  {
+   "name": "Dad",
+   "who": "Always \"on the way\".",
+   "secrets": [
+    "He says 5 minutes away when he is still in the bathroom",
+    "He sets five alarms and wakes up for none"
+   ]
+  },
+  {
+   "name": "Kemi",
+   "who": "19. Cannot cook, cannot keep a secret.",
+   "secrets": [
+    "She films herself cooking and then orders food",
+    "She borrows everybody's charger and says it was always hers"
+   ]
+  },
+  {
+   "name": "Tobi",
+   "who": "Lives in Leeds. Sleeps till noon.",
+   "secrets": [
+    "He tells Mum he is eating well and it is cereal, every time",
+    "He says he is awake on the phone and you can hear the pillow"
+   ]
+  }
+ ],
+ "day": {
+  "answer": "Dad",
+  "tellers": [
+   "Kemi",
+   "Mum",
+   "Tobi"
+  ],
+  "told": [
+   [
+    "Kemi",
+    "He says 5 minutes away when he is still in the bathroom."
+   ],
+   [
+    "Mum",
+    "He sets five alarms and wakes up for none."
+   ],
+   [
+    "Tobi",
+    "Dad burned Mum's red pot and bought the same one so she would not notice."
+   ]
+  ],
+  "after": [
+   [
+    "Mum",
+    "HE DID WHAT TO MY POT"
+   ],
+   [
+    "Kemi",
+    "TOBI"
+   ],
+   [
+    "Tobi",
+    "I thought it was a secret secret"
+   ],
+   [
+    "Dad",
+    "I am 5 minutes away"
+   ],
+   [
+    "Mum",
+    "You are in the sitting room"
+   ]
+  ],
+  "phone": {
+   "clock": "8:04",
+   "messages": {
+    "with": "Brother Femi",
+    "lines": [
+     {
+      "from": "them",
+      "text": "Good afternoon Chairman. The programme has started"
+     },
+     {
+      "from": "me",
+      "text": "I am 5 minutes away"
+     },
+     {
+      "from": "time",
+      "text": "40 minutes later"
+     },
+     {
+      "from": "them",
+      "text": "Chairman sir we have reached item 7"
+     },
+     {
+      "from": "me",
+      "text": "I am on the bridge"
+     },
+     {
+      "from": "them",
+      "text": "Sir I can hear water"
+     },
+     {
+      "from": "me",
+      "text": "It is raining on the bridge"
+     },
+     {
+      "from": "them",
+      "text": "Sir is that your shower"
+     }
+    ]
+   },
+   "alarms": [
+    {
+     "time": "5:00",
+     "label": "New life starts today",
+     "on": false
+    },
+    {
+     "time": "5:10",
+     "label": "I said new life",
+     "on": false
+    },
+    {
+     "time": "5:30",
+     "label": "For the last time",
+     "on": false
+    },
+    {
+     "time": "6:15",
+     "label": "They are already dressed",
+     "on": false
+    },
+    {
+     "time": "7:50",
+     "label": "Run",
+     "on": true
+    }
+   ],
+   "searches": [
+    "how to clean burnt pot",
+    "how to clean very burnt pot",
+    "can a pot be too burnt",
+    "red pot 28cm price",
+    "how to make new pot look old",
+    "what to say when someone asks about a pot"
+   ],
+   "note": {
+    "title": "Speech for the party",
+    "text": "Distinguished guests, I will not take much of your time.\n(Page 1 of 14)\n\nALSO BUY\nBread\nBatteries\nPot. Do NOT send Kemi, she will talk"
+   },
+   "photos": [
+    {
+     "shows": "a car",
+     "art": "car",
+     "caption": "Perfect."
+    },
+    {
+     "shows": "two pots",
+     "art": "pot",
+     "caption": "Nobody will know."
+    },
+    {
+     "shows": "a thumb",
+     "art": "thumb",
+     "caption": "All of us together"
+    }
+   ]
+  }
+ }
+}

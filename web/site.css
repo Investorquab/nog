@@ -1,0 +1,25 @@
+.table{display:grid;gap:22px;max-width:440px;margin:0 auto;padding:16px 14px 48px}
+.table main{padding:0;margin:0;max-width:none;width:100%}
+aside{display:grid;gap:22px;align-content:start}
+aside p:last-child{margin-bottom:0}
+.steps{list-style:none;margin:0 0 16px;display:grid;grid-template-columns:repeat(3,1fr);background:var(--ink);border-radius:10px;padding:4px}
+.steps li{color:#fff;text-align:center;padding:8px 4px;border-radius:7px;font-weight:700;font-size:15px}
+.steps [aria-current]{background:var(--foam);color:var(--ink)}
+.seal{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:8px}
+.seal li{display:flex;justify-content:space-between;align-items:center;background:var(--sky);border-radius:8px;padding:11px 14px}
+.seal i{display:block;width:96px;height:14px;border-radius:7px;background:repeating-linear-gradient(90deg,#1f1a17 0 13px,#1f1a1700 13px 18px)}
+.chat{min-height:120px}.chat .b{background:var(--sky)}.chat .b small{display:block;font-weight:800;font-size:14px}.chat .b.n{background:var(--foam)}
+fieldset{border:0;padding:0;margin:0 0 12px}legend,label{font-weight:800;padding:0;display:block;margin-bottom:6px}
+.pick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.pick button{border:2px solid var(--ink);background:#fff;border-radius:10px;min-height:48px;font:400 24px/1 "Gochi Hand",cursive;padding:4px}
+.pick button:hover{background:var(--foam)}.pick button[aria-pressed=true]{background:var(--ink);color:#fff}
+textarea{display:block;width:100%;border:2px solid var(--ink);border-radius:10px;padding:10px 12px;resize:vertical;min-height:76px;background:#fff}
+textarea::placeholder{color:#6a625b;opacity:1}
+.jobs{list-style:none;padding:0;margin:14px 0 0}.jobs li{padding:7px 0 7px 32px;position:relative;color:var(--mute)}
+.jobs li::before{content:"";position:absolute;left:3px;top:11px;width:16px;height:16px;border:2px solid var(--mute);border-radius:50%}
+.jobs .now{color:var(--ink);font-weight:800}.jobs .now::before{border-color:var(--red);border-right-color:#0000}
+.jobs .did{color:var(--ink)}.jobs .did::before{background:var(--green);border-color:var(--green)}
+.oops{margin:14px 0 0;font-weight:700}
+.where{margin:14px 0 0}
+@media (prefers-reduced-motion:no-preference){.jobs .now::before{animation:turn .9s linear infinite}@keyframes turn{to{transform:rotate(1turn)}}.chat .b{animation:pop .18s ease-out}@keyframes pop{from{transform:translateY(8px)}}}
+@media (min-width:940px){.table{grid-template-columns:440px 1fr;max-width:940px;gap:36px;padding-top:34px}.table main{position:sticky;top:24px;align-self:start}}
