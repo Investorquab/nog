@@ -1,0 +1,114 @@
+{
+ "answer": "Father Christmas",
+ "names": [
+  {
+   "name": "Father Christmas",
+   "who": "Works one night. Talks about it all year."
+  },
+  {
+   "name": "An Elf",
+   "who": "Overtime since 1823."
+  },
+  {
+   "name": "Rudolph",
+   "who": "The nose. You know."
+  },
+  {
+   "name": "The Snowman",
+   "who": "Avoids kitchens."
+  }
+ ],
+ "phone": {
+  "clock": "4:03",
+  "messages": {
+   "with": "Elf (Night Desk)",
+   "lines": [
+    {
+     "from": "them",
+     "text": "Where are you"
+    },
+    {
+     "from": "me",
+     "text": "Number 42"
+    },
+    {
+     "from": "them",
+     "text": "You have been at number 42 for an hour"
+    },
+    {
+     "from": "me",
+     "text": "It is a narrow one"
+    },
+    {
+     "from": "them",
+     "text": "Did you have the mince pie at 40"
+    },
+    {
+     "from": "me",
+     "text": "It would have been rude"
+    },
+    {
+     "from": "time",
+     "text": "25 minutes later"
+    },
+    {
+     "from": "them",
+     "text": "There are 300 million houses left"
+    },
+    {
+     "from": "me",
+     "text": "Tell them to bring butter"
+    }
+   ]
+  },
+  "alarms": [
+   {
+    "time": "7:00",
+    "label": "Salad",
+    "on": false
+   },
+   {
+    "time": "9:00",
+    "label": "Porridge ONLY this year",
+    "on": false
+   },
+   {
+    "time": "9:20",
+    "label": "It is January who is counting",
+    "on": false
+   },
+   {
+    "time": "22:00",
+    "label": "Boots by the door",
+    "on": true
+   },
+   {
+    "time": "23:59",
+    "label": "Quietly this time",
+    "on": true
+   }
+  ],
+  "searches": [
+   "can a belt have extra holes",
+   "how many mince pies is too many",
+   "chimney sweep who asks no questions",
+   "do electric heaters have a chimney",
+   "reindeer on a flat roof whose fault",
+   "how to get soot out of red velvet"
+  ],
+  "note": {
+   "title": "He knows if you've been",
+   "text": "NICE: most of them\nNAUGHTY: Kevin\nKEVIN: ask again in December\nThe dog at 17: he knows what he did"
+  },
+  "photos": [
+   {
+    "shows": "a very big pair of black boots sticking out from the bottom of a small fireplace",
+    "caption": "Nearly"
+   },
+   {
+    "shows": "a plate with only crumbs and a half eaten carrot on a doormat",
+    "caption": "Professional courtesy"
+   }
+  ]
+ }
+}

@@ -9,3 +9,4 @@ dist/
 *.pem
 id_*
 nog-test-*.txt
+data/

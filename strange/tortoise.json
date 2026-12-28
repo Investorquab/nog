@@ -1,0 +1,109 @@
+{
+ "answer": "The Tortoise",
+ "names": [
+  {
+   "name": "The Tortoise",
+   "who": "Won one race. Mentions it."
+  },
+  {
+   "name": "The Hare",
+   "who": "Quick. Naps."
+  },
+  {
+   "name": "The Snail",
+   "who": "Also not in a hurry."
+  },
+  {
+   "name": "The Fox",
+   "who": "Was the referee."
+  }
+ ],
+ "phone": {
+  "clock": "9:15",
+  "messages": {
+   "with": "Fox (Referee)",
+   "lines": [
+    {
+     "from": "them",
+     "text": "The dinner started at seven"
+    },
+    {
+     "from": "me",
+     "text": "I am on my way"
+    },
+    {
+     "from": "them",
+     "text": "It is Thursday"
+    },
+    {
+     "from": "me",
+     "text": "Yes"
+    },
+    {
+     "from": "them",
+     "text": "The dinner was on Tuesday"
+    },
+    {
+     "from": "time",
+     "text": "6 hours later"
+    },
+    {
+     "from": "me",
+     "text": "I can see the gate"
+    },
+    {
+     "from": "them",
+     "text": "Which gate"
+    },
+    {
+     "from": "me",
+     "text": "My gate"
+    }
+   ]
+  },
+  "alarms": [
+   {
+    "time": "5:00",
+    "label": "Leave for the meeting on Friday",
+    "on": true
+   },
+   {
+    "time": "8:00",
+    "label": "Left foot",
+    "on": true
+   },
+   {
+    "time": "12:00",
+    "label": "Other left foot",
+    "on": true
+   },
+   {
+    "time": "18:00",
+    "label": "Tell somebody about the race",
+    "on": true
+   }
+  ],
+  "searches": [
+   "how long is a marathon in days",
+   "hare asleep under tree photo HD",
+   "can you frame a photo of somebody sleeping",
+   "medal polish",
+   "move house without moving house",
+   "slow down button on lift"
+  ],
+  "note": {
+   "title": "Speech for the reunion",
+   "text": "As many of you know, I once won a race.\n(Pause)\n(Longer)\nFor those who do not know, there was a hare."
+  },
+  "photos": [
+   {
+    "shows": "a small gold medal on a ribbon in the middle of a lit glass cabinet that has nothing else in it",
+    "caption": "The collection"
+   },
+   {
+    "shows": "an extremely blurry brown rabbit running past a hedge, seen from the ground",
+    "caption": "Him, before his nap"
+   }
+  ]
+ }
+}

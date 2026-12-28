@@ -1,0 +1,109 @@
+{
+ "answer": "Count Dracula",
+ "names": [
+  {
+   "name": "Count Dracula",
+   "who": "Old money. Sleeps in."
+  },
+  {
+   "name": "Frankenstein's Monster",
+   "who": "Tall. Misunderstood."
+  },
+  {
+   "name": "The Mummy",
+   "who": "Has not been out in a while."
+  },
+  {
+   "name": "A Ghost",
+   "who": "Around, mostly."
+  }
+ ],
+ "phone": {
+  "clock": "19:48",
+  "messages": {
+   "with": "Castle Boiler Man",
+   "lines": [
+    {
+     "from": "them",
+     "text": "I am at the castle. Nobody is answering"
+    },
+    {
+     "from": "me",
+     "text": "Come after dark"
+    },
+    {
+     "from": "them",
+     "text": "I finish at five"
+    },
+    {
+     "from": "me",
+     "text": "Then come in winter"
+    },
+    {
+     "from": "time",
+     "text": "4 months later"
+    },
+    {
+     "from": "them",
+     "text": "I am inside. It is very cold down here"
+    },
+    {
+     "from": "me",
+     "text": "Do not open the long box"
+    },
+    {
+     "from": "them",
+     "text": "Is it the fuse box"
+    },
+    {
+     "from": "me",
+     "text": "It is not the fuse box"
+    }
+   ]
+  },
+  "alarms": [
+   {
+    "time": "6:40",
+    "label": "BED. NOW. RUN",
+    "on": true
+   },
+   {
+    "time": "12:00",
+    "label": "Ignore the doorbell",
+    "on": true
+   },
+   {
+    "time": "19:30",
+    "label": "Good morning",
+    "on": true
+   },
+   {
+    "time": "19:45",
+    "label": "Teeth, two minutes, back ones too",
+    "on": true
+   }
+  ],
+  "searches": [
+   "is garlic in everything",
+   "bread without garlic near me",
+   "polite way to ask to be invited in",
+   "how to do own hair without mirror",
+   "steak how rare is legal",
+   "sun cream factor 5000"
+  ],
+  "note": {
+   "title": "Wedding Saturday",
+   "text": "Starts 14:00. Say you have a thing.\nGift: candlestick (we have 400)\nIf there is garlic bread, leave by the window"
+  },
+  "photos": [
+   {
+    "shows": "a bathroom mirror with the camera flash in it and nobody there, only a floating toothbrush",
+    "caption": "New haircut"
+   },
+   {
+    "shows": "a long wooden box with a duvet, two pillows and a hot water bottle in it",
+    "caption": "Finally got the good pillows"
+   }
+  ]
+ }
+}

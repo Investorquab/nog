@@ -1,0 +1,22 @@
+{
+  "name": "nog",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Every night your family whispers secrets to Nog. Every morning he finds a phone, and you guess whose it is.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/main.js",
+    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js",
+    "check": "node scripts/lint.js && npm test",
+    "rehearse": "node --disable-warning=ExperimentalWarning scripts/rehearse.js",
+    "deploy": "node scripts/deploy.js",
+    "doctor": "node --disable-warning=ExperimentalWarning src/doctor.js"
+  },
+  "optionalDependencies": {
+    "sharp": "^0.34.0"
+  }
+}
