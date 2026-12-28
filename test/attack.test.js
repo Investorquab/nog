@@ -57,7 +57,7 @@ test('a phone opens for the right link only, and the page never gives the answer
 
 test('files outside the page stay outside', async () => {
   const w = await world();
-  for (const p of ['/../package.json', '/..%2fpackage.json', '/%2e%2e/src/nog.js', '/nog.db', '/family.json/../../package.json', '/here/here-0000000000/', '/phone.html/', '/.env', '//etc/passwd']) assert.equal((await raw(w.site, p)).status, 404, p);
+  for (const p of ['/../package.json', '/..%2fpackage.json', '/%2e%2e/src/nog.js', '/nog.db', '/family.json/../../package.json', '/here/here-0000000000/', '/phone.html/', '/.env', '//etc/passwd', '//', '//[', '/%']) assert.equal((await raw(w.site, p)).status, 404, p);
   assert.equal((await raw(w.site, '/family.json')).status, 404);
 });
 

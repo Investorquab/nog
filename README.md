@@ -12,7 +12,7 @@ Nog lives in a family's Telegram group. After dinner he asks each person, in pri
 
 It is for people who love each other and no longer live in the same house, whose group chat has turned into good mornings and forwarded videos.
 
-**Where it is today.** The whole day works in tests, against stand-ins for Telegram, the models and Fly.io that speak the real protocols. It has not run on Fly.io yet. [`handover.md`](handover.md) says exactly what has been tried and what hasn't.
+**Where it is today.** The [public page](https://nog-home-canx3.sprites.app) runs on Fly.io: whisper something about a made-up family, and about 40 seconds later there is a phone on a Sprite of its own. The family's day in Telegram works in tests, against a stand-in, and has not been played by a real family yet. [`handover.md`](handover.md) says exactly what has been tried and what hasn't.
 
 Being built for [Fly.io Hack-mas](https://fly.io/hackmas/).
 
@@ -35,7 +35,7 @@ That plays a morning with a pretend Telegram and a pretend model, and prints the
                 │  the day, the checks              │  no internet, no keys, no answer
                 │                                   │
                 ├── Telegram connector              └── destroyed after the reveal
-                └── OpenRouter connector
+                └── Model connector
 ```
 
 **A phone is a computer.** Each morning's phone is a fork of an empty one, with an address of its own. It is filled once, through a service only Nog's Sprite has a grant for. Its battery is the time left until the reveal. When it runs out, Nog reads the guesses and destroys the Sprite.
@@ -69,7 +69,7 @@ Models write, read and draw. Code decides.
 - You can take a secret back until it comes out. `/secrets` lists yours.
 - `/stop` deletes you, what you said, and what was said about you, even on the day it is your phone.
 - Secrets that have come out are deleted after 60 days.
-- What you write goes to the model through OpenRouter. It is stored nowhere but on your own Sprite.
+- What you write goes to the model through your own model connector. It is stored nowhere but on your own Sprite.
 
 ## What is in here
 

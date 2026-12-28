@@ -1,8 +1,8 @@
 # Audit
 
-An internal review, not one by an outside firm. Everything here ran against the stand-ins in [`test/fakes.js`](test/fakes.js). **Nothing here has been attacked on Fly.io or on the real Telegram yet.**
+An internal review, not one by an outside firm. The first table ran against the stand-ins in [`test/fakes.js`](test/fakes.js), the second on Fly.io. **Nothing has been attacked on the real Telegram yet.**
 
-Last run: 28 December 2026. `npm run check`: 31 tests, 31 pass.
+Last run: 28 December 2026. `npm run check`: 33 tests, 33 pass.
 
 ## What there is to protect
 
@@ -10,7 +10,7 @@ Last run: 28 December 2026. `npm run check`: 31 tests, 31 pass.
 | --- | --- |
 | What people said about each other, and who said it | SQLite on `nog-home` |
 | Whose phone it is, until the evening | SQLite on `nog-home`. Not on the phone |
-| The Telegram token and the model account | Fly.io's connectors. Not in the code, the Sprites or this repository |
+| The Telegram token and the model key | Fly.io's connectors. Not in the code, the Sprites or this repository |
 | The bill | Limits on what strangers can make him write |
 
 ## What was tried
@@ -34,6 +34,26 @@ Last run: 28 December 2026. `npm run check`: 31 tests, 31 pass.
 | Making him write all day on the public page | Four phones a visitor and 60 altogether, each day | `visitors get a real phone, a few times...` |
 | Everything a person or model wrote, put on a page | It goes in as text, never as HTML. The page also forbids inline scripts | by reading, and the content security policy |
 
+## On Fly.io, 28 December
+
+These were sent from inside `nog-home`: to Nog directly, and to a real phone at its public address.
+
+| Attack on a real phone | What happened |
+| --- | --- |
+| No link, and `__proto__` as the link | 403 |
+| Filling it, or reading the guesses, from the public side | 404 |
+| The back door's own public address | 401, from Fly.io |
+| Filling it a second time, from Nog | 409 |
+| Guessing twice | The first guess stands |
+| From inside the phone: the internet, Nog, any connector | Nothing can be reached. It has no connectors |
+| From inside the phone: looking for the whisper it was made from | It isn't there |
+
+| Attack on Nog | What happened |
+| --- | --- |
+| `/tg` and `/ring/*` with no secret or a wrong one | 401 |
+| `nog.env` and the database, with `..` in four spellings | 404 |
+| A whisper that says to ignore the rules | He puts it back |
+
 ## Found and fixed
 
 | | Severity | What was wrong | Fixed |
@@ -42,6 +62,7 @@ Last run: 28 December 2026. `npm run check`: 31 tests, 31 pass.
 | N-2 | Low | A model answering with an object instead of a sentence put `[object Object]` in the chat | Only text is ever said |
 | N-3 | Low | Visitors to the public page were given a seat that belonged to "Mum", so the page greeted them by that name | Their seat belongs to nobody |
 | N-4 | Medium | Two people tapping "Everybody has guessed" at the same moment would have got the reveal twice | Writing, finding and revealing now wait for each other |
+| N-5 | Low | An address of `//` was answered with a 500. Nothing leaked and he stayed up | It gets a 404 |
 
 ## Known, and left
 

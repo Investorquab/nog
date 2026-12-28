@@ -7,8 +7,8 @@ You need a Fly.io account, Telegram, Node 22.13 or newer, and a Telegram group w
 
 1. **Person.** In Telegram, send `/newbot` to [@BotFather](https://t.me/BotFather). Call it Nog. Leave its privacy mode on: Nog doesn't need to read the group.
 2. **Person.** In the Fly.io dashboard, open Connectors and add two.
-   - **OpenRouter.** The one Fly.io manages needs no key.
-   - **Custom API**, called `Telegram`, with the address `https://api.telegram.org`. Put the bot's token in the URL path, with the template `/bot{token}`.
+   - **OpenRouter.** The one Fly.io manages needs no key, but it needs credit. Any other service that speaks the OpenAI way works too, as a Custom API: put part of its name in `NOG_BRAIN`, and models it has in `NOG_WRITER`, `NOG_LISTENER` and `NOG_PAINTER`.
+   - **Custom API**, called `Telegram`, with the address `https://api.telegram.org`. Put the bot's token in the URL path, with the template `/bot{token}`, typed exactly like that. If you test it, the test address is `https://api.telegram.org/getMe`. Never type the token into the test address: that box isn't hidden.
    - For both, set Sprite access to the name prefix `nog-home`, so no other Sprite can use them.
 3. **Person.** At `fly.io/dashboard/YOUR-ORG/sprites/tokens`, create a token that expires in a day.
 4. `cp .env.example .env`, then fill in `SPRITES_TOKEN`, `NOG_ORG` and `NOG_ZONE`.
@@ -28,7 +28,7 @@ Running step 5 again updates him. He keeps his family and their secrets.
 | --- | --- |
 | Telegram: can't see a connector | Check that Sprite access on the connector allows `nog-home` |
 | Telegram: 404 Not Found | The token isn't in the path. The template must be exactly `/bot{token}` |
-| Models: can't see the connector | The same check, on OpenRouter |
+| Models: can't see a connector | The same check, on the model connector. `NOG_BRAIN` must be part of its name |
 | Writer, or Pictures | That model isn't available to you. Set `NOG_WRITER` or `NOG_PAINTER` to another one, and run step 5 again |
 | Phones: free_plan_limit | There is no room for a third Sprite. Nog still works, and keeps each phone on his own Sprite |
 

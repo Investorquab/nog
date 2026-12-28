@@ -2,7 +2,7 @@
 import { timingSafeEqual } from 'node:crypto';
 import path from 'node:path';
 import { ROOT } from './config.js';
-import { body, file, send } from '../phone/server.js';
+import { body, file, place, send } from '../phone/server.js';
 
 const WEB = path.join(ROOT, 'web'), SHARED = path.join(ROOT, 'phone', 'public');
 const equal = (a, b) => { const x = Buffer.from(String(a ?? '')), y = Buffer.from(String(b)); return x.length === y.length && timingSafeEqual(x, y); };
@@ -10,7 +10,7 @@ const equal = (a, b) => { const x = Buffer.from(String(a ?? '')), y = Buffer.fro
 export function web({ nog, store, demo, shelf, config, log = console.log }) {
   return async (req, res) => {
     try {
-      const at = new URL(req.url, 'http://nog').pathname;
+      const at = place(req.url);
       if (req.method === 'GET') {
         if (at === '/') return file(res, WEB, 'index.html');
         if (at === '/healthz') return send(res, 200, { ok: true });

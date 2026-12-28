@@ -16,6 +16,9 @@ export const SAFE = {
 };
 export const hash = (s) => createHash('sha256').update(String(s)).digest('hex');
 
+/** Where a request is going. Nonsense goes nowhere, instead of breaking something. */
+export function place(url) { try { return new URL(`http://here${url}`).pathname; } catch { return '/-'; } }
+
 export function send(res, status, body, more = {}) {
   const text = typeof body === 'string' || Buffer.isBuffer(body);
   res.writeHead(status, { ...SAFE, 'content-type': text ? 'text/plain; charset=utf-8' : 'application/json', 'cache-control': 'no-store', ...more });
@@ -67,7 +70,7 @@ export class Phone {
 export function look(phone, dir = path.join(HERE, 'public'), prefix = '') {
   return async (req, res) => {
     try {
-      const at = new URL(req.url, 'http://phone').pathname.slice(prefix.length) || '/';
+      const at = place(req.url).slice(prefix.length) || '/';
       if (req.method === 'GET' && at === '/') return file(res, dir, 'phone.html') || send(res, 404, 'Not here');
       if (at.startsWith('/api/')) {
         if (!phone.s) return send(res, 503, { error: 'empty' });

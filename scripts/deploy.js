@@ -80,8 +80,8 @@ await api('POST', at(PHONE, '/checkpoint'), { id: blank });
 say('2. Nog\'s own Sprite');
 await make(HOME, [HOME, ...(env.NOG_LABELS ?? '').split(/[\s,]+/).filter(Boolean)], 2);
 const hn = await node(HOME);
-await put(HOME, '/tmp/nog.tgz', execFileSync('tar', ['-czf', '-', 'package.json', 'package-lock.json', 'src', 'phone', 'web', 'strange'], { cwd: ROOT, maxBuffer: 1e8 }));
-await inside(HOME, `set -e; mkdir -p ${APP} ${DATA}; chmod 700 ${DATA}; cd ${APP}; rm -rf src phone web strange; tar -xzf /tmp/nog.tgz; rm /tmp/nog.tgz; PATH="${path.posix.dirname(hn)}:$PATH" npm ci --omit=dev --no-audit --no-fund >/tmp/npm.log 2>&1 || tail -5 /tmp/npm.log`);
+await put(HOME, '/home/sprite/nog.tgz', execFileSync('tar', ['-czf', '-', 'package.json', 'package-lock.json', 'src', 'phone', 'web', 'strange'], { cwd: ROOT, maxBuffer: 1e8 }));
+await inside(HOME, `set -e; mkdir -p ${APP} ${DATA}; chmod 700 ${DATA}; cd ${APP}; rm -rf src phone web strange; tar -xzf /home/sprite/nog.tgz; rm /home/sprite/nog.tgz; PATH="${path.posix.dirname(hn)}:$PATH" npm ci --omit=dev --no-audit --no-fund >/tmp/npm.log 2>&1 || tail -5 /tmp/npm.log`);
 
 say('3. What Nog may do to a phone, and nothing else may');
 for (const [id, service, from] of [['nog-fork', 'sprite.fork', HOME], ['nog-destroy', 'sprite.destroy', HOME], ['nog-door', 'door', HOME], ['nog-look', 'look', 'sprite_public_internet']]) {
