@@ -1,0 +1,48 @@
+# Set Nog up
+
+For a person, or for a coding agent working for one. Steps marked **person** need somebody who is signed in.
+Never paste a token into a chat with an agent. Put it in the Fly.io dashboard or in `.env`.
+
+You need a Fly.io account, Telegram, Node 22.13 or newer, and a Telegram group with at least three people in it.
+
+1. **Person.** In Telegram, send `/newbot` to [@BotFather](https://t.me/BotFather). Call it Nog. Leave its privacy mode on: Nog doesn't need to read the group.
+2. **Person.** In the Fly.io dashboard, open Connectors and add two.
+   - **OpenRouter.** The one Fly.io manages needs no key.
+   - **Custom API**, called `Telegram`, with the address `https://api.telegram.org`. Put the bot's token in the URL path, with the template `/bot{token}`.
+   - For both, set Sprite access to the name prefix `nog-home`, so no other Sprite can use them.
+3. **Person.** At `fly.io/dashboard/YOUR-ORG/sprites/tokens`, create a token that expires in a day.
+4. `cp .env.example .env`, then fill in `SPRITES_TOKEN`, `NOG_ORG` and `NOG_ZONE`.
+5. `node --env-file=.env scripts/deploy.js`
+
+It makes two Sprites, `nog-home` and `nog-phone`, and then tries everything for real. Each line says PASS or FAIL.
+
+6. **Person.** Open the `t.me` link it prints at the end, on your phone, and pick the family group. That link is the key to your Nog, so don't post it.
+7. Everybody in the group taps **Come in**, says what the family calls them, and tells Nog something about somebody else. When three secrets are in, he offers to find the first phone straight away.
+8. Delete the token from step 3. Nog doesn't use it.
+
+Running step 5 again updates him. He keeps his family and their secrets.
+
+## When something says FAIL
+
+| It says | Do this |
+| --- | --- |
+| Telegram: can't see a connector | Check that Sprite access on the connector allows `nog-home` |
+| Telegram: 404 Not Found | The token isn't in the path. The template must be exactly `/bot{token}` |
+| Models: can't see the connector | The same check, on OpenRouter |
+| Writer, or Pictures | That model isn't available to you. Set `NOG_WRITER` or `NOG_PAINTER` to another one, and run step 5 again |
+| Phones: free_plan_limit | There is no room for a third Sprite. Nog still works, and keeps each phone on his own Sprite |
+
+## Talking to him
+
+| In private | |
+| --- | --- |
+| Anything funny about somebody in the family | He keeps it until it comes out |
+| `/secrets` | What you have told him, with a button to take each one back |
+| `/stop` | He forgets you, what you said, and what was said about you |
+
+To see what he has been doing, open `nog-home` in the dashboard and read the log of the service called `http`.
+To ring his alarm clock by hand, inside `nog-home`: `cd ~/nog && node --env-file=nog.env src/ring.js morning again`. The bells are `night`, `morning`, `nudge` and `evening`.
+
+## Remove him
+
+Delete the Sprites `nog-home` and `nog-phone` in the dashboard, the four service grants that start with `nog-`, and the two connectors. That deletes everything he knew.

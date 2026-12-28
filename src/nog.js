@@ -239,7 +239,7 @@ export class Nog {
       const missing = this.players(day).filter((p) => !guesses?.[p.seat]).map((p) => this.s.byId(p.person).name).filter(Boolean);
       if (guesses && missing.length) return this.t.answer(q.id, `Not yet. Still waiting for ${and(missing)}.`);
       await this.t.answer(q.id);
-      this.later('evening', () => this.evening());
+      this.later('evening', async () => { if (this.s.open()?.id === day.id) await this.evening(); });
       return;
     }
     return this.t.answer(q.id);
@@ -247,8 +247,15 @@ export class Nog {
 
   /** Work that takes longer than Telegram likes to wait for an answer. The Sprite is held awake for it. */
   later(name, work) {
-    this.busy = (async () => { await this.awake(); try { await work(); } catch (e) { this.log(`${name}: ${e.message}`); } })();
+    this.busy = this.alone(work).catch((e) => this.log(`${name}: ${e.message}`));
     return this.busy;
+  }
+
+  /** Writing, finding and revealing never overlap, whoever asks for them. */
+  alone(work) {
+    const next = (this.desk ?? Promise.resolve()).then(async () => { await this.awake(); return work(); });
+    this.desk = next.catch(() => {});
+    return next;
   }
 
   // ---- the day -------------------------------------------------------------------------------------------------
@@ -444,8 +451,7 @@ export class Nog {
     const mark = `rang:${what}`;
     if (!again && this.s.get(mark) === this.today()) return 'already';
     this.s.set(mark, this.today());
-    await this.awake();
-    try { await jobs[what](); } catch (e) { this.s.run('delete from kv where k = ?', mark); throw e; }
+    try { await this.alone(jobs[what]); } catch (e) { this.s.run('delete from kv where k = ?', mark); throw e; }
     return 'done';
   }
   weekday() { return new Date(`${this.today()}T12:00:00Z`).getUTCDay(); }

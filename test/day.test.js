@@ -158,3 +158,14 @@ test('in the evening he asks people one by one, and leaves the quiet ones alone'
   assert.equal(asked.length, 3, 'three tries without an answer, then a week of peace');
   assert.ok(asked.every((m) => !/undefined/.test(m.text)));
 });
+
+test('two people tap "Everybody has guessed" at once, while the clock strikes', async () => {
+  const w = await world({ NOG_PAUSE_MS: '15' });
+  await w.movedIn(); await w.secrets(); await w.press(1, 'first', w.GROUP); await w.nog.busy;
+  const id = w.store.open().id;
+  for (const p of [1, 2, 3, 4]) await w.guess(p, 'Dad', null);
+  await Promise.all([w.press(1, `back:${id}`, w.GROUP), w.press(2, `back:${id}`, w.GROUP), w.nog.ring('evening')]);
+  await w.nog.busy; await w.nog.desk;
+  assert.equal(texts(w, w.GROUP).filter((t) => t.startsWith('It was')).length, 1);
+  assert.equal(w.plat.dropped.length, 1);
+});
