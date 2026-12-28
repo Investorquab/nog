@@ -24,7 +24,7 @@ export class Store {
   constructor(dir) {
     if (dir !== ':memory:') mkdirSync(dir, { recursive: true, mode: 0o700 });
     this.db = new DatabaseSync(dir === ':memory:' ? dir : path.join(dir, 'nog.db'));
-    this.db.exec('pragma journal_mode = wal; pragma foreign_keys = on; pragma secure_delete = on;');
+    this.db.exec('pragma busy_timeout = 5000; pragma journal_mode = wal; pragma foreign_keys = on; pragma secure_delete = on;');
     this.db.exec(TABLES);
   }
   all(sql, ...a) { return this.db.prepare(sql).all(...a); }

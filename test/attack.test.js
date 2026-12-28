@@ -169,7 +169,7 @@ test('somebody who blocks him is forgotten, and the others still get their phone
 
 test('he only throws away what is his', async () => {
   const w = await world();
-  for (const n of ['nog-home', 'nog-phone', 'fc-agent', 'nog-phone-../x', 'nog-phone-0123456789/../../nog-home']) await assert.rejects(w.sprites.drop(n), /not one of ours/);
+  for (const n of ['nog-home', 'nog-phone', 'another-project', 'nog-phone-../x', 'nog-phone-0123456789/../../nog-home']) await assert.rejects(w.sprites.drop(n), /not one of ours/);
 });
 
 test('visitors get a real phone, a few times, and never for a cruel whisper', async () => {

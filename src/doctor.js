@@ -12,7 +12,9 @@ const attempt = async (what, work) => { try { pass(`${what}: ${await work()}`); 
 if (!nog) { fail('Telegram: this Sprite can\'t see a connector for it. Check the connector\'s access policy.'); }
 else await attempt('Telegram', async () => {
   const me = await nog.t.me(); store.set('bot', me.username);
-  const h = await nog.t.call('getWebhookInfo');
+  // Nog tells Telegram his address as he starts, which may be a second ago.
+  let h = await nog.t.call('getWebhookInfo');
+  for (let i = 0; i < 10 && h.url !== `${c.base}/tg`; i++) { await new Promise((ok) => setTimeout(ok, 1000)); h = await nog.t.call('getWebhookInfo'); }
   if (h.url !== `${c.base}/tg`) throw new Error(`messages go to ${h.url || 'nowhere'}, not here`);
   return `talking as @${me.username}, messages arrive here${h.last_error_message ? ` (last problem: ${h.last_error_message})` : ''}`;
 });
