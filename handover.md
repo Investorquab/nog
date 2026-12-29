@@ -9,6 +9,7 @@ For whoever picks this up next. Kept up to date with what is true, not what is p
 | | |
 | --- | --- |
 | The whole day: whisper, write, find, guess, reveal, throw away | Built. Passes against stand-ins |
+| The film | One minute, no sound. Recorded on the live page on 29 December, with a real phone. The waiting is cut out, and the film says how long it was. The part with the deploy is typed out again from a real run |
 | The public page | **Live on Fly.io.** Rebuilt twice on 29 December. Every part is a strip with words on the left and a phone on the right: a moving chat, six phones that are written already, your own people, and a Nog to trick. Played in Chrome at 375 and 1366 px |
 | A visitor whispers and gets a real phone | **Works on Fly.io.** Four timed on 28 December: 29 to 43 seconds, with pictures. With the visitor's own people, on 29 December: 30 seconds |
 | `scripts/deploy.js` | Works. About 25 seconds to update him |

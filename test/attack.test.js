@@ -198,6 +198,17 @@ test('visitors get a phone about their own people, a few times, and never for a 
   assert.equal(w.plat.dropped.length, 1);
 });
 
+test('the film comes in pieces, and only the film', async () => {
+  const w = await world(), get = (range) => fetch(`${w.site}/nog.mp4`, { headers: range ? { range } : {} });
+  const all = await get(), size = Number(all.headers.get('content-length'));
+  assert.equal(all.status, 200); assert.equal((await all.arrayBuffer()).byteLength, size);
+  const some = await get('bytes=0-1');
+  assert.equal(some.status, 206); assert.equal(some.headers.get('content-range'), `bytes 0-1/${size}`); assert.equal((await some.arrayBuffer()).byteLength, 2);
+  assert.equal((await (await get('bytes=-5')).arrayBuffer()).byteLength, 5);
+  for (const bad of [`bytes=${size}-`, 'bytes=9-3']) assert.equal((await get(bad)).status, 416);
+  for (const odd of ['bytes=a-b', 'bytes=-', 'lines=1-2']) { const r = await get(odd); assert.equal(r.status, 200); await r.body.cancel(); }
+});
+
 test('strangers have an end, whatever the day', async () => {
   const w = await world({ NOG_DEMO_EVER: '1' });
   assert.ok((await ask(w, ours)).id);

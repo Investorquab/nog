@@ -1,8 +1,9 @@
 // The one door to the internet.
 import { timingSafeEqual } from 'node:crypto';
+import { createReadStream, existsSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { ROOT } from './config.js';
-import { body, file, place, send } from '../phone/server.js';
+import { SAFE, body, file, place, send } from '../phone/server.js';
 
 const WEB = path.join(ROOT, 'web'), SHARED = path.join(ROOT, 'phone', 'public');
 const equal = (a, b) => { const x = Buffer.from(String(a ?? '')), y = Buffer.from(String(b)); return x.length === y.length && timingSafeEqual(x, y); };
@@ -13,6 +14,7 @@ export function web({ nog, street, store, demo, shelf, config, log = console.log
       const at = place(req.url);
       if (req.method === 'GET') {
         if (at === '/') return file(res, WEB, 'index.html');
+        if (at === '/nog.mp4' && film(req, res)) return;
         if (at === '/healthz') return send(res, 200, { ok: true });
         if (at.startsWith('/p/')) {
           const p = street?.phone(at.slice(3));
@@ -46,6 +48,21 @@ export function web({ nog, street, store, demo, shelf, config, log = console.log
       if (!res.headersSent) send(res, e.status ?? 500, { error: e.status ? e.message : 'Something broke on my side.' }); else res.end();
     }
   };
+}
+
+/** The film. Phones ask for it in pieces, and some won't play it at all if they can't have them. */
+function film(req, res) {
+  const f = path.join(WEB, 'nog.mp4');
+  if (!existsSync(f)) return false;
+  const all = statSync(f).size, m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range ?? ''), head = { ...SAFE, 'content-type': 'video/mp4', 'accept-ranges': 'bytes', 'cache-control': 'public, max-age=3600' };
+  let from = 0, to = all - 1;
+  if (m && (m[1] || m[2])) {
+    if (m[1]) { from = Number(m[1]); if (m[2]) to = Math.min(to, Number(m[2])); } else from = Math.max(0, all - Number(m[2]));
+    if (!(from <= to)) { res.writeHead(416, { ...SAFE, 'content-range': `bytes */${all}` }); res.end(); return true; }
+    res.writeHead(206, { ...head, 'content-range': `bytes ${from}-${to}/${all}`, 'content-length': to - from + 1 });
+  } else res.writeHead(200, { ...head, 'content-length': all });
+  createReadStream(f, { start: from, end: to }).on('error', () => res.destroy()).pipe(res);
+  return true;
 }
 
 const address = (req) => String(req.headers['fly-client-ip'] ?? req.headers['x-forwarded-for'] ?? req.socket.remoteAddress).split(',')[0].trim();

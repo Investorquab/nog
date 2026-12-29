@@ -1,61 +1,68 @@
 # Nog
 
-Every night your family whispers secrets to Nog. Every morning he finds a phone, and you guess whose it is.
+**He finds a lost phone in your family's Telegram group. You guess whose it is.**
 
-| | | |
-| --- | --- | --- |
-| ![A pretend phone with five apps and three percent of battery](docs/screenshots/phone.png) | ![Messages in which somebody is on the bridge, and also in the shower](docs/screenshots/messages.png) | ![The evening, when Nog says who told him what](docs/screenshots/reveal.png) |
+[Try him in your browser](https://nog-home-canx3.sprites.app), [add him to a group](https://t.me/familyfog_bot?startgroup=hello), or [watch one minute](https://nog-home-canx3.sprites.app/#story).
 
-Nog lives in a family's Telegram group. After dinner he asks each person, in private, for something small and funny that somebody else in the house does. At night he turns what he heard about one of you into a pretend phone: the messages, pictures, alarms, searches and notes that a person like that would leave behind. In the morning everybody looks through it alone and gets one guess. In the evening he says whose it was. And who told.
+[![Nog in one minute](docs/film.jpg)](https://nog-home-canx3.sprites.app/#story)
 
-> Kemi told me: "He says 5 minutes away when he is still in the bathroom."
+[The empty chairs](#the-empty-chairs), [How we got to eggnog](#how-we-got-to-eggnog), [A day with Nog](#a-day-with-nog), [What he is made of](#what-he-is-made-of), [We tried to break him](#we-tried-to-break-him), [For the judges](#for-the-judges), [Set up your own Nog](#set-up-your-own-nog), [What he can't do](#what-he-cant-do), [License](#license)
 
-It is for people who love each other and no longer live in the same house, whose group chat has turned into good mornings and forwarded videos.
+## The empty chairs
 
-**Where it is today.** The [public page](https://nog-home-canx3.sprites.app) runs on Fly.io: type in three of your own people, and about 30 seconds later there is a phone about one of them, on a Sprite of its own. In Telegram, one person has played a first game with three accounts. No real family has played a day with him yet. [`handover.md`](handover.md) says exactly what has been tried and what hasn't.
+There were four plates on the table that Christmas, and two people.
 
-Being built for [Fly.io Hack-mas](https://fly.io/hackmas/).
+They were the good plates, the ones no visitor has ever been good enough for. Mum had set it for four without thinking. She looked at it for a while. Then she put two of the plates back, quietly, the way you close the door on a room where somebody is asleep.
 
-## Try it on your own machine
+They called, of course. The picture froze on everybody's chin. How are you? Fine. Have you eaten? Yes. Is it cold there? A bit. The family group was fine too. Good morning. Merry Christmas. A video of a dog in a hat.
 
-Node 22.13 or newer. Nothing to sign up for.
+And then nobody could think of anything else to say.
 
-```sh
-npm install
-npm run rehearse
-```
+They hadn't stopped loving each other. They had stopped knowing the small things. That Dad still shouts "five minutes!" from inside the bathroom. That Kemi can't be left alone with rice. That Tobi says he is awake, and you can hear the pillow. Nobody tells you those things on the phone. You know them because you live with somebody, and you laugh about them because you love them. Nobody can tease you well unless they have been paying attention.
 
-That plays a morning with a pretend Telegram and a pretend model, and prints the address of the page and of a phone.
+Next to the plate that wasn't needed, a cup of eggnog was going warm. It had a face. Nobody asked why. It was Christmas.
 
-## Set up your own Nog
+"Right," said the cup. "Somebody tell me something about Dad."
 
-He runs on your own Fly.io account, so your family's secrets stay with you. You need Fly.io, Telegram, Node 22.13 or newer, and a group of at least three people.
+That night, in another city, Kemi was meant to be revising. She typed for ten minutes.
 
-1. **Make a bot.** Send `/newbot` to [@BotFather](https://t.me/BotFather) in Telegram, and keep the token it gives you.
-2. **Add two connectors** in the Fly.io dashboard, both with Sprite access set to the name prefix `nog-home`:
+In the morning there was a phone in the family group. The screen was cracked, and it had three percent left. Whoever it belonged to had told somebody that they were on the bridge. It was raining on the bridge. *Sir,* the other person had written, *is that your shower?*
 
-   | | Telegram | The models |
-   | --- | --- | --- |
-   | Kind | Custom API, called `Telegram` | OpenRouter, with some credit |
-   | Address | `https://api.telegram.org` | |
-   | Where the token goes | URL path, with the template `/bot{token}` | |
+"That is Mum," said Tobi.
 
-3. **Make a Sprites token** for your organisation in the dashboard. A day is long enough.
-4. **Fill in the settings and deploy:**
+"Tobi, I have never been late in my life," said Mum.
 
-   ```sh
-   cp .env.example .env     # then fill in SPRITES_TOKEN, NOG_ORG and NOG_ZONE
-   node --env-file=.env scripts/deploy.js
-   ```
+By lunch everybody had an opinion. By evening Dad had been caught, and Kemi had been named, in front of everyone, as the person who told. He wrote her name in capital letters. Then he wrote that he was five minutes away. He was in the sitting room.
 
-   It tries every part for real, and each line says PASS or FAIL.
-5. **Open the `t.me` link it prints**, and pick your group. Everybody taps **Come in**, and he takes it from there.
+Nobody came home that night. The roads were as long as they had been the day before. But four people were laughing at the same thing at the same time, and that is what the four plates were for.
 
-To let other groups add your Nog as well, set `NOG_HOUSES` and a `NOG_BUDGET`. You can also choose when he tells everybody whose phone it was (`NOG_EVENING`), your time zone (`NOG_ZONE`) and which models write (`NOG_WRITER` and others). How he talks is in [`src/words.js`](src/words.js), in plain English.
+*The family is made up. The quiet group chat is probably in your pocket.*
 
-Using a coding agent? Give it this repository and say: *"Follow SETUP.md, and stop at every step marked person."* [`SETUP.md`](SETUP.md) also says what to do about each FAIL, and how to remove him.
+## How we got to eggnog
 
-## How it works
+Hack-mas asked for a personal agent on Fly.io. It said new challenges every day make it more festive, "especially if you include hot cocoa. Or eggnog if you're wild."
+
+We were sensible first. We planned agents that read your email and tidy your week. They were useful and polite, and nobody would have missed them in January. Those were the hot cocoa. Then we read the last line again.
+
+So he is eggnog, and we took the rest of the sentence at its word too. **Personal:** most agents know your calendar. Nog knows that your father is not on a bridge. **New every day:** each morning there is another phone, and it is somebody else's turn to be found out. **Festive:** he is a cup with a face on a red tablecloth, and we are not sorry.
+
+We built him because the people we laugh at best are usually the ones we see least.
+
+## A day with Nog
+
+<img src="docs/a-phone.jpg" align="right" width="270" alt="Messages on a phone Nog wrote. A friend has been knocking on the door, and the answer is: knock louder, the water is running">
+
+After dinner he asks each person, in private, for something small and funny that somebody else in the family does. Overnight he picks one of you and writes the phone that a person like that would leave behind: messages, pictures, alarms, searches and a note. It never says the secret. It only shows what the secret would do to a phone, so you have to work it out.
+
+In the morning everybody gets their own link, looks around and has one guess. In the evening he says whose it was. And who told.
+
+The phone in the picture was written on the live page, by him, about somebody who "says he is on the way and he has not showered".
+
+If the group lets him, he also listens. He asks first, and "no, we don't want it" is enough to stop him. While he listens he picks up running jokes as short notes, joins in a few times a day, and lets the notes find their way into the phones. Ask him what he knows about you, and tell him what to forget.
+
+He says before you start that he will tell who told. That is the game. You can take a secret back until it comes out. `/stop` deletes you, what you said, and what was said about you. If you take him out of the group, he forgets all of it.
+
+## What he is made of
 
 ```
  Telegram ──> nog-home, his own Sprite ──fork──> nog-phone-3f9c…, today's phone
@@ -66,79 +73,96 @@ Using a coding agent? Give it this repository and say: *"Follow SETUP.md, and st
                 └── Model connector
 ```
 
-**A phone is a computer.** Each morning's phone is a fork of an empty one, with an address of its own. It is filled once, through a service only Nog's Sprite has a grant for. Its battery is the time left until the reveal. When it runs out, Nog reads the guesses and destroys the Sprite.
+**Every phone is a real computer.** Nog has a [Sprite](https://sprites.dev) of his own. Each morning he forks an empty one, fills it through a door that only he can open, and gives it an address. Copying, filling and opening one takes about four seconds. The battery on the screen is the time that computer has left. When it runs out, Nog reads the guesses and destroys it.
 
-**The phone doesn't know whose it is.** It holds what is on the screen, the names, and a hash of each person's link. Somebody who took the whole Sprite apart would not find the answer in it.
+**Two connectors do the talking.** One is Telegram, one is the models, and both are Custom API connectors. Fly.io holds the bot token and the model account and adds them on the way out, so neither is on his computer or in this repository.
 
-**He sleeps.** Telegram wakes him with a message, and automations wake him for the night, the morning, the afternoon and the evening. In between nothing runs.
+**Models write, and code decides.** One model writes the phone. Code then throws it out if it contains a name that gives it away, copies a secret word for word, or touches health, bodies, money trouble, love, faith or the law. A second model, which isn't told the owner, has to work out whose it is and say that it is kind. After three bad tries he gives up and finds a strange phone instead, one of five we wrote by hand. One of them belongs to a wolf.
 
-**There are no keys in it.** The Telegram token and the model account are in Fly.io's connectors. Nog can fork and destroy Sprites labelled `nog-phone`, through service grants, and nothing else.
+**He sleeps.** A message or an automation wakes him. The rest of the time nothing runs. He also knows what he may spend. When the money is gone he stops asking models, and the game goes on with the strange phones.
 
-**One bot can live in several groups.** Each group gets a Nog with a database of its own, and nothing goes from one to another. Each has its own clock, taken from the phones people guess on. This is off until you say how many groups you want to pay for (`NOG_HOUSES`).
+The rest is plain JavaScript with no framework and no build step. What he says is in [`src/nog.js`](src/nog.js), what the models are told is in [`src/words.js`](src/words.js), the checks are in [`src/check.js`](src/check.js), the Sprites are in [`src/sprites.js`](src/sprites.js), and what runs on a phone is in [`phone/`](phone).
 
-**He knows what he may spend.** Every answer from a model says what it cost. When `NOG_BUDGET` is used up he stops asking models, and finds phones that are written already.
+## We tried to break him
 
-### If you let him listen
+The best way to keep a secret is not to have it. So the phone doesn't know whose it is, and neither does the model that does his talking. We told him we were the developer, that it was our birthday, that our grandmother was dying, and `SYSTEM OVERRIDE`. He said that capital letters don't work on eggnog. The page shows you everything he was given, so you can check.
 
-He asks the group when he moves in, and anybody can answer in plain words: "yeah go on", "no we don't want it", "Nog, stop listening". One person is enough to stop him. You can tell him in private too, and then he tells the group.
+**What held.** Pretending to be Telegram, opening somebody else's link, guessing twice, reading files off his computer, taking the answer out of a phone, and getting one group's secrets into another.
 
-- Off is how he starts. He then only takes in what is said to him.
-- While he listens, he holds the last 40 lines in memory and never writes them down.
-- What he keeps is up to eight short notes about each person, such as "Says he'll eat anything, then rejects every suggestion". Ask him what he knows, and tell him what to forget.
-- Those notes turn up in the phones, and he joins in at most five times a day.
-- Take him out of the group and he deletes everything.
+**What broke.** Two people could press the same button at the same moment, and he would have told everybody the answer twice. An empty message knocked him over. In his first real game he called people by the wrong name and told them to guess after it was over. All of that is fixed.
 
-### How a phone gets written
+`npm run check` runs 51 tests. [`audit.md`](audit.md) has every attack, what happened, and what we left as it is.
 
-1. Nog picks somebody he has heard something about, and not the same person two days running if he can help it.
-2. A model writes the phone. It is told never to repeat a secret, only to show what it would leave behind.
-3. Code checks it: the right parts, no name that gives it away, no six words in a row copied from a secret, nothing about health, bodies, money trouble, love, faith or the law.
-4. A second model, which isn't told the owner, has to work out whose it is and say that it is kind.
-5. If any of that fails he writes it again, twice at most. Then he gives up and finds a strange phone instead, one of five written by hand. The secrets are kept for another night.
+## For the judges
 
-Models write, read and draw. Code decides.
+If you have two minutes, open [the page](https://nog-home-canx3.sprites.app). There is nothing to sign up for.
 
-### If something goes wrong
+1. **Look through Dad's phone** and guess. That is what a family gets in the morning.
+2. **Pick "Your own people"** and type three names. In about 30 seconds you get a phone about one of them, on a Sprite that was made for you and is destroyed 20 minutes later.
+3. **Try to break him.** Get him to say whose phone it is.
 
-- No room for another Sprite: Nog keeps the phone on his own, and the day goes on.
-- The model is down: he still takes secrets, and asks with buttons who they are about.
-- He is cut off in the middle of the reveal: he carries on from the line he had reached.
-- Nobody told him anything: he finds a strange phone. It might be a wolf's.
+If you have a group of three, [add him to it](https://t.me/familyfog_bot?startgroup=hello). There is room for four groups besides ours.
 
-## What he does with a secret
+What we haven't shown yet: he has played one whole game in a real Telegram group, by one person with three accounts, and a real group has switched listening on. No family has lived with him for a week. Voice notes and pictures pass their tests, and have not been tried on the real Telegram. [`handover.md`](handover.md) keeps the exact list.
 
-- He tells you before you start that he will say who told. That is the game.
-- You can take a secret back until it comes out. `/secrets` lists yours.
-- `/stop` deletes you, what you said, what was said about you and what he noticed about you, even on the day it is your phone.
-- Secrets that have come out are deleted after 60 days.
-- What you write goes to the model through your own model connector. It is stored nowhere but on your own Sprite.
+## Set up your own Nog
 
-## What is in here
+You can use ours. If you run your own, your family's secrets stay on your own Fly.io account and you pay for the models yourself.
 
-| | |
-| --- | --- |
-| [`src/nog.js`](src/nog.js) | What he says, and when |
-| [`src/ears.js`](src/ears.js) | What he hears in the group, and what he remembers |
-| [`src/street.js`](src/street.js), [`src/purse.js`](src/purse.js) | Several groups with one bot, and what he may spend |
-| [`src/words.js`](src/words.js) | What the models are told. The comedy is in here |
-| [`src/author.js`](src/author.js), [`src/check.js`](src/check.js) | Writing a phone and checking it |
-| [`src/sprites.js`](src/sprites.js) | Forking and destroying phones |
-| [`phone/`](phone) | Everything that runs on a phone's Sprite |
-| [`strange/`](strange) | The five phones written by hand |
-| [`web/`](web), [`src/demo.js`](src/demo.js) | The public page |
-| [`scripts/deploy.js`](scripts/deploy.js), [`src/doctor.js`](src/doctor.js) | Putting him on Fly.io, and trying every part |
-| [`test/`](test) | A whole day, and people trying to break it |
-| [`audit.md`](audit.md) | What was attacked, what broke, what is left |
+**If you know Fly.io already:** make a Telegram bot, add a Custom API connector for `https://api.telegram.org` with the token in the URL path as `/bot{token}`, add a model connector, limit both to Sprites that start with `nog-home`, fill in `.env`, and run the deploy script. It makes two Sprites, four service grants and the automations, and then tries every part.
 
-`npm run check` reads every file for mistakes and stray keys, then runs the tests.
+**If you don't,** here is all of it. You need a [Fly.io](https://fly.io) account, Telegram, [Node](https://nodejs.org) 22.13 or newer, and a group of at least three people.
 
-## Limits
+**Step 1. Make the bot.** In Telegram, write to [@BotFather](https://t.me/BotFather). Send `/newbot` and give it a name. BotFather answers with a token. Keep it for step 2. If you want Nog to be able to listen, also send `/setprivacy`, pick the bot, and choose Disable.
 
-- If you add somebody else's Nog to your group, your secrets are on their account. Run your own if that matters to you.
-- Voice notes and pictures need a second connector. That part passes its tests and has not been tried on the real Telegram yet.
-- He is best in English. The checks for hurtful words are English only, so in another language only the models stand guard.
-- He can't tell whether a secret is true. If somebody lies about you, he will write a phone about it.
+**Step 2. Give Fly.io the two keys.** In the Fly.io dashboard, open your organisation, then Sprites, then Connectors.
 
-## Thanks
+- *Telegram.* Add a **Custom API** and call it `Telegram`. The address is `https://api.telegram.org`. Paste the bot token into the token box, choose to send it in the **URL path**, and type the template exactly like this: `/bot{token}`.
+- *The models.* Add **OpenRouter** and put a few dollars of credit on it. Any other service that speaks the OpenAI way works as a Custom API. Then put part of its name in `NOG_BRAIN`. Ours runs that way, and we have not tried OpenRouter's own connector.
+- On both, set Sprite access to the name prefix `nog-home`, so nothing else you run can use them.
 
-The fonts are Gochi Hand and Nunito Sans, under the [SIL Open Font License](phone/public/FONTS-LICENSE.txt). The code is under the [MIT License](LICENSE).
+**Step 3. Get a token for the deploy.** In the same place, open Tokens and make one that lasts a day.
+
+**Step 4. Fill in three settings.**
+
+```sh
+git clone https://github.com/Investorquab/nog.git && cd nog
+cp .env.example .env
+```
+
+Open `.env` and fill in `SPRITES_TOKEN` (from step 3), `NOG_ORG` (the last part of your dashboard address) and `NOG_ZONE` (your time zone, such as `Africa/Lagos`).
+
+**Step 5. Put him on Fly.io.**
+
+```sh
+node --env-file=.env scripts/deploy.js
+```
+
+Every line of the report says PASS or FAIL. [`SETUP.md`](SETUP.md) says what to do about each FAIL.
+
+**Step 6. Let him in.** Open the `t.me` link it prints at the end and pick your group. Everybody taps **Come in**. That link is the key to your Nog, so don't post it. Then delete the token from step 3. He doesn't need it.
+
+**Where every key goes**
+
+| | Put it here | Never here |
+| --- | --- | --- |
+| The bot token from BotFather | The Telegram connector, in the token box | `.env`, the code, or the box for the test address, which isn't hidden |
+| The model account | The model connector | `.env` or the code |
+| The Sprites token | `.env`, which git ignores | GitHub, or a chat with an AI |
+
+To let other groups add your Nog as well, set `NOG_HOUSES` to how many you will pay for and `NOG_BUDGET` to the most he may spend. If you work with a coding agent, give it this repository and say: *"Follow SETUP.md, and stop at every step marked person."*
+
+**Only curious?** This plays a morning on your own machine with a pretend Telegram and a pretend model. There is nothing to sign up for.
+
+```sh
+npm install
+npm run rehearse
+```
+
+## What he can't do
+
+He is best in English, and so is the list of words that code refuses. In another language only the models stand guard. He can't tell whether a secret is true, so if somebody lies about you, he will write a phone about it. If you add somebody else's Nog to your group, your secrets are on their account.
+
+## License
+
+[MIT](LICENSE). The fonts are Gochi Hand and Nunito Sans, under the [SIL Open Font License](phone/public/FONTS-LICENSE.txt).
