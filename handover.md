@@ -12,7 +12,8 @@ For whoever picks this up next. Kept up to date with what is true, not what is p
 | The public page with a made-up family | **Live on Fly.io.** Played through in Chrome at 320 to 1280 px, and by keyboard |
 | A visitor whispers and gets a real phone | **Works on Fly.io.** Four timed on 28 December: 29 to 43 seconds, with pictures. One of them was in a phone-sized browser on a slowed connection |
 | `scripts/deploy.js` | Works. About 25 seconds to update him |
-| Telegram through a Fly.io connector | **Works on 28 December.** Nog is registered with Telegram. No message from a person has been tried yet |
+| Telegram through a Fly.io connector | **Works on 28 December.** On 29 December one person played a whole first game with three accounts: moving in, whispers, phone, guesses, reveal |
+| Talking to him in the group | The first try was bad: he mixed up who was speaking and thought the game was still on. He now gets the name, the state of the game, old stories and the last few lines. Tried against the real model, not yet by people |
 | Models through a connector | Works, through a Custom API connector. OpenRouter's own has not been tried |
 | Is it funny? | 12 of 12 phones that got an answer passed the checks on the first try. The owner reads them next |
 | Forking, filling and destroying a Sprite from inside another | Works. 2.9 seconds to copy, fill and open one |

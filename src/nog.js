@@ -11,7 +11,8 @@ import { hash } from '../phone/server.js';
 
 const NEED = 3;            // people, before there is a game
 const POCKET = 6;          // secrets one person can have waiting
-const ANSWERS = 15;        // things Nog says back in the group in a day
+const ANSWERS = 60;        // things Nog says back in the group in a day
+const EARLIER = 12;        // lines of the talk he keeps in his head. They are never written down
 const DAY = 86_400_000;
 
 const and = (l) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} and ${l.at(-1)}`);
@@ -30,6 +31,7 @@ export class Nog {
   constructor({ store, telegram, brain, sprites, shelf, config, log = console.log, awake = async () => {} }) {
     Object.assign(this, { s: store, t: telegram, brain, sprites, shelf, c: config, log, awake });
     this.line = Promise.resolve();
+    this.talk = [];
   }
 
   // ---- the door ------------------------------------------------------------------------------------------------
@@ -81,13 +83,36 @@ export class Nog {
     }
     if (m.chat.id !== group) return;
     if (word) return;
-    if (m.reply_to_message?.from?.username !== this.bot || !m.text) return;
+    const answered = m.reply_to_message?.from?.username === this.bot, tag = `@${this.bot}`.toLowerCase();
+    if (!m.text || !(answered || m.text.toLowerCase().includes(tag))) return;
     const today = `said:${this.today()}`, said = this.s.get(today) ?? 0;
-    if (said >= ANSWERS || !this.s.person(m.from.id)) return;
+    const who = this.s.person(m.from.id)?.name;
+    if (said >= ANSWERS || !who) return;
     this.s.set(today, said + 1);
-    const a = await this.brain.ask(this.c.listener, GROUP, `You said: ${(m.reply_to_message.text ?? '').slice(0, 300)}\nThey answered: ${m.text.slice(0, 500)}`, { most: 700, tries: 1, wait: 25_000 }).catch(() => null);
-    const line = spoken(a, null);
-    if (line) await this.t.say(group, line, null, m.message_id);
+    void this.t.typing(group);
+    const theirs = m.text.slice(0, 500), mine = answered ? (m.reply_to_message.text ?? '').slice(0, 300) : '';
+    const a = await this.brain.ask(this.c.talker, GROUP, [
+      `In the group: ${this.s.people().map((p) => p.name).join(', ')}.`,
+      this.going(),
+      this.talk.length ? `Just now:\n${this.talk.join('\n')}` : '',
+      mine ? `${who} is answering this, which you said: ${JSON.stringify(mine)}` : `${who} is talking to you.`,
+      `${who} says: ${JSON.stringify(theirs)}`].filter(Boolean).join('\n\n'), { most: 700, tries: 2, wait: 25_000 }).catch((e) => { this.log(`group: ${e.message}`); return null; });
+    const line = spoken(a?.trim().replace(/^nog:\s*/i, '').replace(/([^.,?!])\s*\n\s*/g, '$1. '), null);
+    if (!line) return;
+    this.talk = [...this.talk, `${who}: ${theirs}`, `Nog: ${line}`].slice(-EARLIER);
+    await this.t.say(group, line, null, m.message_id);
+  }
+
+  /** What Nog may know while he chats: only things the whole group has heard. Never whose phone is out, or what is still a secret. */
+  going() {
+    const last = this.s.one("select * from day where state = 'over' order by id desc limit 1"), owner = last?.owner && this.s.byId(last.owner);
+    const known = this.s.all("select s.text, a.name about, t.name teller from secret s join person a on a.id = s.about join person t on t.id = s.teller join day d on d.id = s.day where d.state = 'over' and a.gone = 0 order by s.id desc limit 10");
+    const got = last ? this.s.all('select p.name from guess g join person p on p.id = g.person where g.day = ? and g.who = ? and p.gone = 0', last.id, last.answer).map((p) => p.name) : [];
+    return [
+      this.s.open() ? 'The game now: a phone is out, and people are guessing whose it is.' : last ? 'The game now: nothing to guess. The last phone has gone back. The next one comes in the morning.' : 'The game now: it has not started. You are waiting for people to whisper to you in private.',
+      last && !owner?.gone ? `The last phone was ${last.answer}'s. ${got.length ? `${and(got)} got it right.` : 'Nobody got it right.'}` : '',
+      known.length ? `What everybody already knows:\n${known.map((k) => `- About ${k.about}: ${k.text}${k.teller ? ` (${k.teller} told)` : ''}`).join('\n')}` : '',
+    ].filter(Boolean).join('\n\n');
   }
 
   // ---- in private ----------------------------------------------------------------------------------------------
@@ -457,6 +482,6 @@ export class Nog {
   weekday() { return new Date(`${this.today()}T12:00:00Z`).getUTCDay(); }
 }
 
-const nameOf = (v) => { const s = String(v ?? '').replace(/[^\p{L}\p{M}\p{N} '.-]/gu, '').replace(/\s+/g, ' ').trim(); return s && s.length <= 20 ? s : ''; };
+const nameOf = (v) => { const s = String(v ?? '').replace(/[\uFE00-\uFE0F\u200B-\u200F\u2060\u20E3\u3164\uFFA0]|[^\p{L}\p{M}\p{N} '.-]/gu, '').replace(/\s+/g, ' ').trim(); return s && s.length <= 20 ? s : ''; };
 /** A few lines of each phone, so that the next one doesn't repeat them. The rest is not kept. */
 const keepsakes = (p) => [p.searches.at(-1), p.alarms.at(-1)?.label, ...p.photos.map((f) => f.caption), p.messages.with].filter(Boolean);

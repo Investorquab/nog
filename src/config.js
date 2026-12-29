@@ -23,6 +23,7 @@ export function config(env = process.env) {
     brain: (env.NOG_BRAIN || 'openrouter').toLowerCase(),
     writer: env.NOG_WRITER || 'anthropic/claude-opus-5.6',
     listener: env.NOG_LISTENER || 'anthropic/claude-haiku-5.5',
+    talker: env.NOG_TALKER || 'anthropic/claude-sonnet-5.6',
     painter: env.NOG_PAINTER ?? 'google/gemini-3.1-flash-lite-image',
     source: env.NOG_SOURCE || '',
     // What strangers on the public page may cost in a day.

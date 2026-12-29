@@ -20,7 +20,7 @@ else await attempt('Telegram', async () => {
 });
 if (!brain) fail(`Models: this Sprite can't see a connector called ${c.brain}.`);
 else {
-  for (const [what, m] of [['Writer', c.writer], ['Listener', c.listener]]) await attempt(what, async () => { await brain.ask(m, 'Answer with one word.', 'Say hello.', { most: 200, tries: 1 }); return m; });
+  for (const [what, m] of [['Writer', c.writer], ['Listener', c.listener], ['Talker', c.talker]]) await attempt(what, async () => { await brain.ask(m, 'Answer with one word.', 'Say hello.', { most: 200, tries: 1 }); return m; });
   if (c.painter) await attempt('Pictures', async () => { const b = await brain.draw('A red pot on a kitchen table. No writing.'); if (!b) throw new Error(`${c.painter} drew nothing. Phones will say what the picture shows instead.`); return `${c.painter}, ${Math.round(b.length / 1024)} kB`; });
 }
 if (!sprites) fail('Phones: no empty phone to copy, so Nog keeps them at home.');

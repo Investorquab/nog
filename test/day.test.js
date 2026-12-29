@@ -169,3 +169,42 @@ test('two people tap "Everybody has guessed" at once, while the clock strikes', 
   assert.equal(texts(w, w.GROUP).filter((t) => t.startsWith('It was')).length, 1);
   assert.equal(w.plat.dropped.length, 1);
 });
+
+test('in the group he knows who is talking, and that the game is over', async () => {
+  const w = await world();
+  await w.movedIn(); await w.secrets();
+  const say = (from, text, more) => w.group(from, text, more), about = { reply_to_message: { from: { username: 'nog_test_bot' }, text: 'It was somebody.' } };
+  const asked = () => w.models.asked.filter((a) => a.who === 'group');
+
+  await w.nog.ring('night'); await w.nog.ring('morning');
+  await say(3, 'whose is it, I will not tell', about);
+  const during = asked().at(-1).user;
+  assert.match(during, /a phone is out/);
+  assert.match(during, /Kemi says: "whose is it/);
+  assert.doesNotMatch(during, /five minutes away|five alarms|films herself|Dad's/, 'he is not told what is still a secret, or whose phone it is');
+
+  await w.nog.ring('evening');
+  w.models.group = () => 'Nog: Fair enough.';
+  await say(4, 'i knew it', about);
+  const after = asked().at(-1).user;
+  assert.match(after, /nothing to guess/);
+  assert.match(after, /The last phone was Dad's/);
+  assert.match(after, /About Dad: Dad says five minutes away.*\(Kemi told\)/);
+  assert.match(after, /Just now:\nKemi: whose is it/);
+  assert.doesNotMatch(after, /films herself/, 'a secret that has not come out stays in');
+  assert.equal(w.tg.last(w.GROUP).text, 'Fair enough.');
+
+  const n = asked().length;
+  await say(4, 'what is for dinner');
+  assert.equal(asked().length, n, 'he stays out of what is not for him');
+  await say(4, 'what is for dinner @nog_test_bot');
+  assert.equal(asked().length, n + 1, 'he answers when somebody tags him');
+});
+
+test('a name with a picture in it is only the name', async () => {
+  const w = await world();
+  await w.movedIn();
+  await w.text(2, 'call me something else');
+  await w.nog.called(w.store.person(2), 2, 'Cecil \u{1F43E}\uFE0F', true);
+  assert.equal(w.store.person(2).name, 'Cecil');
+});
