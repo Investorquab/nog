@@ -40,6 +40,7 @@ else await attempt('Phones', async () => {
 });
 if (nog) note(all.has.files ? 'Voice notes and pictures: he can open them.' : 'Voice notes and pictures: no connector for Telegram\'s files, so he asks people to write.');
 if (c.budget) note(`Spent so far: $${purse.total.toFixed(2)} of $${c.budget}.`);
-if (c.houses) note(`Other groups: ${street.guests.size} of ${c.houses}.`);
+if (c.houses) note(`Other groups: ${street?.guests.size ?? 0} of ${c.houses}.`);
+if (c.judges) note(`For the judges only, with places and money kept for them:\n      ${c.base}/#judge=${store.key('judges')}`);
 if (nog && store.get('bot')) { if (store.get('group')) note(`He lives with a family of ${store.people().length}.`); else note(`He has no family yet. Open this on your phone and pick the group:\n      ${nog.key}`); }
 process.exit(bad ? 1 : 0);

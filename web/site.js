@@ -1,9 +1,14 @@
 import { choices, el, nog, phone } from './kit.js';
 
 const $ = (id) => document.getElementById(id);
-const about = await (await fetch('about.json')).json();
+// Judges come with a link of their own. Nog keeps some paper and a place for them.
+let judge = new URLSearchParams(location.hash.slice(1)).get('judge');
+try { if (judge) sessionStorage.setItem('judge', judge); else judge = sessionStorage.getItem('judge'); } catch { /* then only until they reload */ }
+const extra = judge ? { 'x-judge': judge } : {};
+const about = await (await fetch('about.json', { headers: extra })).json();
 const { family, others, source, writes, add, room } = about, day = family.day;
 const still = matchMedia('(prefers-reduced-motion:reduce)');
+$('jury').hidden = !about.judge;
 const big = (t, onclick) => el('button', { type: 'button', class: 'big', onclick }, t);
 
 // ---- the game in fifteen seconds ---------------------------------------------------------------------------------
@@ -62,7 +67,7 @@ function look(set, moved) {
   if (moved) go(toy);
 }
 function tell(set, said, answer) {
-  if (!answer) guess.replaceChildren(head('It has gone back already'), el('p', {}, 'Phones only live for 20 minutes here. Ask him for a new one.'));
+  if (!answer) guess.replaceChildren(head('It has gone back already'), el('p', {}, 'Phones only live for two hours here. Ask him for a new one.'));
   else {
     const told = set.told ?? [['You', set.mine?.find((p) => p.name === answer)?.text]], more = now < SETS.length;
     guess.replaceChildren(head(`It was ${/^The /.test(answer) ? answer.replace('The ', 'the ') : answer}'s phone`), nog(said === answer ? 'You got it. I am a little annoyed.' : `You said ${said}. So did ${answer}, probably.`),
@@ -92,6 +97,16 @@ function person() {
 for (let i = 0; i < 3; i++) person();
 $('more').addEventListener('click', () => { person(); $('people').lastElementChild.querySelector('input').focus(); });
 
+/** The friend gets a way in of their own, so nobody's guess is in the way. */
+function send(url, names) {
+  const text = `Nog found a phone. It belongs to ${names.slice(0, -1).join(', ')} or ${names.at(-1)}. Whose is it?`, said = el('p', { class: 'small', role: 'status' });
+  const paste = async () => {
+    try { await navigator.clipboard.writeText(`${text} ${url}`); said.textContent = 'Copied. Paste it in a chat, and don\'t say a word.'; }
+    catch { said.replaceChildren('Copy this link: ', el('a', { href: url }, url)); }
+  };
+  return el('div', {}, big('Send it to a friend', async () => { if (!navigator.share) return paste(); try { await navigator.share({ text, url }); } catch (e) { if (e.name !== 'AbortError') paste(); } }), said);
+}
+
 const STAGES = [['listening', 'He is listening'], ['writing', 'He is writing the phone, and somebody else checks it is kind and can be guessed'], ['pictures', 'He is taking the picture'], ['packing', 'He is giving it a computer of its own']];
 const oops = (t) => wait.replaceChildren(el('p', { class: 'oops' }, t));
 $('form').addEventListener('submit', async (e) => {
@@ -99,7 +114,7 @@ $('form').addEventListener('submit', async (e) => {
   const mine = [...$('people').children].map((f) => { const [a, b] = f.querySelectorAll('input'); return { name: a.value.trim(), text: b.value.trim() }; }).filter((p) => p.name || p.text), turn = ++run;
   $('go').disabled = true; $('go').textContent = 'He is busy';
   try {
-    const r = await (await fetch('demo', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ people: mine }) })).json();
+    const r = await (await fetch('demo', { method: 'POST', headers: { 'content-type': 'application/json', ...extra }, body: JSON.stringify({ people: mine }) })).json();
     if (!r.id) return oops(r.error);
     let j, was;
     for (let i = 0; i < 200; i++) {
@@ -116,7 +131,8 @@ $('form').addEventListener('submit', async (e) => {
     const end = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(j.until);
     if (now !== SETS.length) choose(SETS.length);
     $('form').hidden = true;
-    wait.replaceChildren(el('p', { class: 'where' }, el('a', { href: j.url, target: '_blank', rel: 'noopener' }, 'Open it by itself'), ', and send them the link. ', j.own ? `It runs on a computer of its own, called ${j.name}, and Nog destroys that at ${end}.` : `Nog keeps this one on his own shelf until ${end}.`));
+    wait.replaceChildren(el('p', { class: 'where' }, 'You wrote the clues, so you will probably know. They won\'t. Send it to one of them, or to somebody who knows them.'), send(j.friend, mine.map((p) => p.name)),
+      el('p', { class: 'where' }, j.own ? [`It lives on a computer of its own, called ${j.name}, until Nog destroys that at ${end}. `, el('a', { href: `${j.url}&back`, target: '_blank', rel: 'noopener' }, 'Open the back of it'), ' and look for the answer.'] : [`Nog keeps this one on his own shelf until ${end}. `, el('a', { href: j.url, target: '_blank', rel: 'noopener' }, 'Open it by itself'), '.']));
     look({ id: r.id, phone: j.phone, power: 100, people: mine.map((p) => ({ name: p.name })), mine }, true);
   } catch { oops('The line went dead. Try again.'); } finally { $('go').disabled = false; $('go').textContent = 'Find their phone'; }
 });
@@ -137,7 +153,7 @@ async function cast(text) {
   const dots = el('div', { class: 'b n', 'aria-hidden': 'true' }, '...');
   fishing.append(bubble('You', text), dots); fishing.scrollTop = fishing.scrollHeight;
   let r;
-  try { r = await (await fetch('fish', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, before }) })).json(); } catch { r = { error: 'The line went dead. Say it again.' }; }
+  try { r = await (await fetch('fish', { method: 'POST', headers: { 'content-type': 'application/json', ...extra }, body: JSON.stringify({ text, before }) })).json(); } catch { r = { error: 'The line went dead. Say it again.' }; }
   dots.replaceWith(bubble('Nog', r.say ?? r.error));
   if (r.given) { before.push(`A visitor: ${text}`, `Nog: ${r.say}`); given.textContent = r.given; }
   $('cast').disabled = false; fishing.scrollTop = fishing.scrollHeight;

@@ -4,10 +4,12 @@
 // link. Nog's own Sprite fills it once, through a door that only he can open, and reads the guesses later.
 import { createServer } from 'node:http';
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { promises as dns } from 'node:dns';
+import { existsSync, readFileSync, readdirSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+const OPEN = 101;    // the seat behind a link that a visitor sends on. Any number of people can sit in it
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const KIND = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.woff2': 'font/woff2', '.jpg': 'image/jpeg' };
 export const SAFE = {
@@ -58,6 +60,7 @@ export class Phone {
   }
   guess(seat, { who, told, zone }) {
     const names = this.s.names.map((n) => n.name);
+    if (seat === OPEN) { if (names.includes(who)) return { guess: { who, told: null } }; throw Object.assign(new Error('nobody by that name'), { status: 400 }); }
     if (this.s.guesses[seat]) return { late: true, guess: this.s.guesses[seat] };
     if (!names.includes(who)) throw Object.assign(new Error('nobody by that name'), { status: 400 });
     this.s.guesses[seat] = { who, told: names.includes(told) && told !== names[seat] ? told : null, ...(typeof zone === 'string' && /^[A-Za-z]+(\/[\w+-]+){0,2}$/.test(zone) && zone.length <= 40 ? { zone } : {}) };
@@ -66,8 +69,49 @@ export class Phone {
   }
 }
 
-/** The side everybody can see. `prefix` is for when there was no room for another Sprite and Nog keeps the phone himself. */
-export function look(phone, dir = path.join(HERE, 'public'), prefix = '') {
+/**
+ * The back of the phone: a look inside the computer it lives on, for anybody who may open the phone. There are two
+ * questions to ask it and no way to give it an order. It leaves out what other people guessed, and says that it does.
+ */
+export class Back {
+  constructor(phone, { dir = HERE, env = process.env, find = (h) => dns.lookup(h) } = {}) { Object.assign(this, { phone, dir, env, lookup: find, tried: null }); }
+  files() {
+    const all = (d, at = '') => readdirSync(path.join(d, at), { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? all(d, path.join(at, f.name)) : [path.join(at, f.name)]));
+    return all(this.dir).filter((f) => !f.endsWith('.new')).sort();
+  }
+  /** What Nog put here, without the guesses and the links. Pictures are too long to read. */
+  held() { const { phone, names, until, made } = this.phone.s; return JSON.stringify({ phone, names, until, made }, (_, v) => (typeof v === 'string' && v.startsWith('data:') ? '(a picture)' : v), 1); }
+  async facts() {
+    const now = Date.now(), { names, made, until, seats } = this.phone.s;
+    if (!this.tried || now - this.tried.at > 60_000) {
+      const answer = await Promise.race([this.lookup('fly.io').then(() => 'found', (e) => String(e.code ?? 'failed')), new Promise((ok) => setTimeout(ok, 3000, 'no answer').unref())]);
+      this.tried = { at: now, host: 'fly.io', answer };
+    }
+    return { name: this.env.SPRITE_NAME ?? null, made, until, net: this.tried, names: names.map((n) => n.name), links: Object.keys(seats).length,
+      keys: Object.keys(this.env).filter((k) => /key|token|secret|passw|credential/i.test(k)), files: this.files().map((f) => ({ name: f, size: statSync(path.join(this.dir, f)).size })) };
+  }
+  /** Looks for a whole word in every file that Nog put here. */
+  search(word) {
+    word = String(word ?? '').trim().slice(0, 40);
+    if (word.length < 2) throw Object.assign(new Error('too short'), { status: 400 });
+    const exact = new RegExp(`(?<![\\p{L}\\p{N}])${word.replace(/[\\^$.*+?()[\]{}|/]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'iu');
+    const hits = []; let count = 0, files = 0;
+    for (const f of ['state.json', ...this.files().filter((x) => x !== 'state.json')]) {
+      if (!/\.(js|json|css|html|txt)$/.test(f)) continue;
+      files++;
+      for (const line of (f === 'state.json' ? this.held() : readFileSync(path.join(this.dir, f), 'utf8')).split('\n')) {
+        const i = line.search(exact);
+        if (i < 0) continue;
+        count++;
+        if (hits.length < 12) hits.push({ file: f, text: line.slice(Math.max(0, i - 50), i + word.length + 90).trim() });
+      }
+    }
+    return { count, files, hits };
+  }
+}
+
+/** The side everybody can see. `back` is only there if the phone has a computer to itself. `prefix` is for when there was no room for another Sprite and Nog keeps the phone himself. */
+export function look(phone, dir = path.join(HERE, 'public'), prefix = '', back = null) {
   return async (req, res) => {
     try {
       const at = place(req.url).slice(prefix.length) || '/';
@@ -76,7 +120,9 @@ export function look(phone, dir = path.join(HERE, 'public'), prefix = '') {
         if (!phone.s) return send(res, 503, { error: 'empty' });
         const seat = phone.seat(req.headers['x-pass']);
         if (seat === null) return send(res, 403, { error: 'pass' });
-        if (req.method === 'GET' && at === '/api/phone') return send(res, 200, phone.show(seat));
+        if (req.method === 'GET' && at === '/api/phone') return send(res, 200, { ...phone.show(seat), back: Boolean(back) });
+        if (back && req.method === 'GET' && at === '/api/back') return send(res, 200, await back.facts());
+        if (back && req.method === 'POST' && at === '/api/find') return send(res, 200, back.search((await body(req, 500)).word));
         if (req.method === 'POST' && at === '/api/guess') return send(res, 200, phone.guess(seat, await body(req, 2000)));
         return send(res, 404, { error: 'nothing here' });
       }
@@ -100,6 +146,6 @@ export function door(phone) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const phone = new Phone(process.env.PHONE_STATE ?? path.join(HERE, 'state.json'));
-  createServer(look(phone)).listen(Number(process.env.LOOK_PORT ?? 8081));
+  createServer(look(phone, undefined, '', new Back(phone))).listen(Number(process.env.LOOK_PORT ?? 8081));
   createServer(door(phone)).listen(Number(process.env.DOOR_PORT ?? 8082));
 }

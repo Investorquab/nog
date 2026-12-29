@@ -4,7 +4,7 @@ import { createServer } from 'node:http';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { Phone, door, look } from '../phone/server.js';
+import { Back, Phone, door, look } from '../phone/server.js';
 import { config } from '../src/config.js';
 import { build } from '../src/main.js';
 import { web } from '../src/web.js';
@@ -73,7 +73,7 @@ export class Platform {
     if (bad) return reply(res, bad.status, bad.body);
     if (action === 'fork') {
       if (name !== 'nog-phone' || b.id !== 'blank-1') return reply(res, 404, { error: 'not_found' });
-      const phone = new Phone(null), a = await listen(door(phone)), l = await listen(look(phone));
+      const phone = new Phone(null), a = await listen(door(phone)), l = await listen(look(phone, undefined, '', new Back(phone, { env: { SPRITE_NAME: b.new_sprite_name, PATH: '/bin' }, find: async () => { throw Object.assign(new Error('no'), { code: 'ENOTFOUND' }); } })));
       this.phones.set(b.new_sprite_name, { phone, door: a, look: l }); this.made.push(b.new_sprite_name);
       return reply(res, 200, { type: 'sprite_forked' });
     }

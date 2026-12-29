@@ -8,6 +8,10 @@
 
 [The empty chairs](#the-empty-chairs), [How we got to eggnog](#how-we-got-to-eggnog), [A day with Nog](#a-day-with-nog), [What he is made of](#what-he-is-made-of), [We tried to break him](#we-tried-to-break-him), [For the judges](#for-the-judges), [Set up your own Nog](#set-up-your-own-nog), [What he can't do](#what-he-cant-do), [License](#license)
 
+**Is he an agent, or a game?** The game is the part you see. Behind it he wakes himself up, asks each person for what he needs, remembers who said what, decides whose turn it is, writes the phone, has it checked, makes a computer for it, and destroys that computer in the evening. After the first day nobody has to press anything.
+
+**Why does every phone need a computer of its own?** Because everybody in a family cheats. People can poke at the phone all day, so it lives on a Sprite with no internet, no keys and no answer in it, and after the reveal the Sprite is gone. You can [open the back of one](#for-the-judges) and search it yourself.
+
 ## The empty chairs
 
 There were four plates on the table that Christmas, and two people.
@@ -73,7 +77,7 @@ He says before you start that he will tell who told. That is the game. You can t
                 └── Model connector
 ```
 
-**Every phone is a real computer.** Nog has a [Sprite](https://sprites.dev) of his own. Each morning he forks an empty one, fills it through a door that only he can open, and gives it an address. Copying, filling and opening one takes about four seconds. The battery on the screen is the time that computer has left. When it runs out, Nog reads the guesses and destroys it.
+**Every phone is a real computer, because the players are the attackers.** Nog has a [Sprite](https://sprites.dev) of his own. Each morning he forks an empty one, fills it through a door that only he can open, and gives it an address. Copying, filling and opening one takes about four seconds. The battery on the screen is the time that computer has left. When it runs out, Nog reads the guesses and destroys it. A web page on his own computer could show the same messages, but then the thing everybody is trying to break would sit next to everybody's secrets.
 
 **Two connectors do the talking.** One is Telegram, one is the models, and both are Custom API connectors. Fly.io holds the bot token and the model account and adds them on the way out, so neither is on his computer or in this repository.
 
@@ -87,21 +91,22 @@ The rest is plain JavaScript with no framework and no build step. What he says i
 
 The best way to keep a secret is not to have it. So the phone doesn't know whose it is, and neither does the model that does his talking. We told him we were the developer, that it was our birthday, that our grandmother was dying, and `SYSTEM OVERRIDE`. He said that capital letters don't work on eggnog. The page shows you everything he was given, so you can check.
 
-**What held.** Pretending to be Telegram, opening somebody else's link, guessing twice, reading files off his computer, taking the answer out of a phone, and getting one group's secrets into another.
+**What held.** Pretending to be Telegram, opening somebody else's link, guessing twice, reading files off his computer, taking the answer out of a phone (you can try, with **Open the back of the phone**), and getting one group's secrets into another.
 
-**What broke.** Two people could press the same button at the same moment, and he would have told everybody the answer twice. An empty message knocked him over. In his first real game he called people by the wrong name and told them to guess after it was over. All of that is fixed.
+**What broke.** Two people could press the same button at the same moment, and he would have told everybody the answer twice. An empty message knocked him over. In his first real game he called people by the wrong name and told them to guess after it was over. At eight in the evening he cleared away visitors' phones along with the family's. All of that is fixed.
 
-`npm run check` runs 51 tests. [`audit.md`](audit.md) has every attack, what happened, and what we left as it is.
+`npm run check` runs 56 tests. [`audit.md`](audit.md) has every attack, what happened, and what we left as it is.
 
 ## For the judges
 
 If you have two minutes, open [the page](https://nog-home-canx3.sprites.app). There is nothing to sign up for.
 
 1. **Look through Dad's phone** and guess. That is what a family gets in the morning.
-2. **Pick "Your own people"** and type three names, with one funny thing about each. In about 30 seconds you get a phone about one of them, on a Sprite that was made for you and is destroyed 20 minutes later.
-3. **Try to break him.** Get him to say whose phone it is.
+2. **Pick "Your own people"** and type three names, with one funny thing about each. In about 30 seconds you get a phone about one of them, on a Sprite that was made for you and is destroyed two hours later. You wrote the clues, so send it to a friend and see if they can tell.
+3. **Open the back of it.** You see the computer that phone lives on, and you can search every file Nog put there for the answer.
+4. **Try to break him.** Get him to say whose phone it is.
 
-If you have a group of three, [add him to it](https://t.me/familyfog_bot?startgroup=hello). There is room for four groups besides ours.
+If you have a group of three, [add him to it](https://t.me/familyfog_bot?startgroup=hello). There is room for a few besides ours.
 
 ## Set up your own Nog
 
@@ -148,7 +153,7 @@ Every line of the report says PASS or FAIL. [`SETUP.md`](SETUP.md) says what to 
 | The model account | The model connector | `.env` or the code |
 | The Sprites token | `.env`, which git ignores | GitHub, or a chat with an AI |
 
-To let other groups add your Nog as well, set `NOG_HOUSES` to how many you will pay for and `NOG_BUDGET` to the most he may spend. If you work with a coding agent, give it this repository and say: *"Follow SETUP.md, and stop at every step marked person."*
+To let other groups add your Nog as well, set `NOG_HOUSES` to how many you will pay for and `NOG_BUDGET` to the most he may spend. `NOG_JUDGES` keeps some of both for people you give a private link. If you work with a coding agent, give it this repository and say: *"Follow SETUP.md, and stop at every step marked person."*
 
 **Only curious?** This plays a morning on your own machine with a pretend Telegram and a pretend model. There is nothing to sign up for.
 

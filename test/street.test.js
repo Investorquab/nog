@@ -76,6 +76,20 @@ test('when he is full, or somebody is greedy, he says so and leaves', async () =
   assert.ok(w.tg.calls.some((c) => c.method === 'leaveChat' && c.chat_id === -35));
 });
 
+test('a place is kept for the judges, and only their word opens it', async () => {
+  const w = await world({ NOG_HOUSES: '2', NOG_JUDGES: '1', NOG_BUDGET: '1' });
+  await w.movedIn();
+  await joins(w, -41, 61); await w.street.quiet();
+  assert.equal(w.street.room, 0); assert.equal(w.street.space, 1);
+  await joins(w, -42, 62); await w.street.quiet();
+  assert.match(says(w, -42), /as many groups as I can/);
+  await joins(w, B, 21); await w.text(21, `/start@nog_test_bot ${w.store.key('judges')}`, { id: B, type: 'group', title: 'Jury' }); await w.street.quiet();
+  const b = w.street.at(B);
+  assert.ok(b); assert.deepEqual(w.street.judged, [b.code]); assert.equal(b.brain.pocket, 'judges'); assert.equal(w.street.at(-41).brain.pocket, 'groups');
+  assert.equal(w.street.space, 0);
+  w.street.close(b); assert.deepEqual(w.street.judged, []); assert.equal(w.street.space, 1); assert.equal(w.street.room, 0);
+});
+
 test('taken out of a group, he forgets everything. A new number is not leaving', async () => {
   const w = await world({ NOG_HOUSES: '2' });
   await w.movedIn(); const b = await second(w), dir = path.join(w.c.data, 'houses');

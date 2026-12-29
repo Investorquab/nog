@@ -1,5 +1,9 @@
 // Small things about words that everybody in here needs.
+import { timingSafeEqual } from 'node:crypto';
 import { banned } from './check.js';
+
+/** The same secret? Takes as long to say no as to say yes. */
+export const equal = (a, b) => { const x = Buffer.from(String(a ?? '')), y = Buffer.from(String(b)); return x.length === y.length && timingSafeEqual(x, y); };
 
 export const and = (l) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} and ${l.at(-1)}`);
 export const number = (n) => ['nobody', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][n] ?? String(n);

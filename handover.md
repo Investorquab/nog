@@ -34,6 +34,9 @@ After that: a second group on the real Telegram, a family that plays for a week,
 
 ## Decisions worth knowing
 
+- **The judges' link** is the page with `#judge=` and a code. The deploy report prints it. It goes in the form and nowhere else. Two groups and a fifth of the money are kept for whoever has it.
+- **The back of a phone** answers two questions and takes no orders. The Sprite has `sudo` on it, so it must never become a command line.
+
 - **One bot, many Nogs.** A judge won't open a Fly.io account to try him. Each group has its own database file and its own Nog, so there is no query that could mix two groups up. Running your own is still the way to keep your secrets on your own account.
 - **Listening is the group's choice.** Off until somebody says yes, and one person can stop it.
 - **The page asks who told, too.** People who gave the secret away would otherwise know the answer at once and have nothing left to guess.

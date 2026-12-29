@@ -24,6 +24,7 @@ h2{font-size:clamp(38px,4.6vw,50px);margin-bottom:12px}
 h3{font:400 30px/1.05 "Gochi Hand","Comic Sans MS",cursive;margin:0 0 12px}
 .lead{font-size:clamp(17px,1.7vw,20px)}
 .words>p,.under>p{max-width:32em}
+.jury{background:var(--foam);color:var(--ink);border-radius:4px 16px 16px 16px;padding:12px 16px;margin:18px 0 0}
 .small{font-size:15px;color:var(--mute);margin:12px 0 0}
 .big{display:grid;place-items:center}
 .go{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0 0;max-width:460px}.go .big{margin:0}
@@ -63,7 +64,7 @@ input{display:block;width:100%;border:2px solid var(--ink);border-radius:10px;pa
 .jobs li::before{content:"";position:absolute;left:3px;top:11px;width:16px;height:16px;border:2px solid var(--mute);border-radius:50%}
 .jobs .now{color:var(--ink);font-weight:800}.jobs .now::before{border-color:var(--red);border-right-color:#0000}
 .jobs .did{color:var(--ink)}.jobs .did::before{background:var(--green);border-color:var(--green)}
-.oops{margin:14px 0 0;font-weight:700}.where{margin:16px 0 0}
+.oops{margin:14px 0 0;font-weight:700}.where{margin:16px 0 0}#wait .where a{font-weight:700}
 
 .tale{display:grid;gap:30px;align-items:center}.tale .words p:last-child{margin:0}.hand{font:400 clamp(25px,2.5vw,30px)/1.1 "Gochi Hand","Comic Sans MS",cursive;text-wrap:balance}
 .tale figure{margin:0}video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#17151a;border-radius:14px;box-shadow:0 14px 28px #2b000540}.tale figcaption{font-size:15px;color:var(--mute);margin-top:12px}

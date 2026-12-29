@@ -174,7 +174,9 @@ test('he only throws away what is his', async () => {
 });
 
 const ours = [{ name: 'Ada', text: 'she waters the plastic plants' }, { name: 'Bo', text: 'he hums the news at breakfast' }, { name: 'Cy', text: 'he names every pigeon he meets' }];
-const ask = async (w, people) => (await fetch(`${w.site}/demo`, { method: 'POST', body: JSON.stringify({ people }) })).json();
+const ask = async (w, people, judge) => (await fetch(`${w.site}/demo`, { method: 'POST', headers: judge ? { 'x-judge': judge } : {}, body: JSON.stringify({ people }) })).json();
+const written = async (w, id) => { for (let i = 0; i < 80; i++) { const j = await (await fetch(`${w.site}/demo/${id}`)).json(); if (['done', 'failed'].includes(j.stage)) return j; await new Promise((ok) => setTimeout(ok, 50)); } throw new Error('never written'); };
+const fair = (w) => { w.models.reader = () => ({ owner: /The phone belongs to (.*)\./.exec(w.models.asked.findLast((a) => a.who === 'writer').user)[1], kind: true }); };
 
 test('visitors get a phone about their own people, a few times, and never for a cruel whisper', async () => {
   const w = await world({ NOG_DEMO_PER_PERSON: '2' });
@@ -194,8 +196,65 @@ test('visitors get a phone about their own people, a few times, and never for a 
   assert.ok(r.names.includes((await (await fetch(`${w.site}/demo/${id}/whose`)).json()).answer));
   await ask(w, ours);
   assert.match((await ask(w, ours)).error, /had your share/);
-  await w.demo.end([...w.demo.jobs.values()][0]);
-  assert.equal(w.plat.dropped.length, 1);
+  await w.demo.tidy(); assert.equal(w.plat.dropped.length, 0);
+  await w.nog.sweep(); assert.equal(w.plat.dropped.length, 0, 'the evening clears up after the family, not after visitors');
+  await w.demo.tidy(Date.now() + 3 * 3_600_000);
+  assert.ok(w.plat.dropped.includes(j.name)); assert.equal(w.store.get('visits')[j.name], undefined);
+});
+
+test('a friend gets a way in of their own, and everybody it is passed on to can guess', async () => {
+  const w = await world(); fair(w);
+  const j = await written(w, (await ask(w, ours)).id), [url, friend] = j.friend.split('#k='), mine = j.url.split('#k=')[1];
+  const at = (pass, to, body) => fetch(`${url}api/${to}`, { method: body ? 'POST' : 'GET', headers: { 'x-pass': pass }, body: body && JSON.stringify(body) });
+  assert.notEqual(friend, mine);
+  assert.equal((await (await at(mine, 'guess', { who: 'Ada' })).json()).guess.who, 'Ada');
+  for (const who of ['Bo', 'Cy']) assert.equal((await (await at(friend, 'guess', { who })).json()).guess.who, who);
+  assert.equal((await (await at(friend, 'phone')).json()).guess, null);
+  assert.equal((await at(friend, 'guess', { who: 'Dad' })).status, 400);
+});
+
+test('the back of a phone shows the computer, and neither the answer nor anybody\'s guess', async () => {
+  const w = await world(); await w.movedIn(); await w.secrets(); await w.nog.ring('night'); await w.nog.ring('morning');
+  await w.guess(1, 'Kemi', 'Tobi');
+  const at = await w.open(3), get = (to, body, pass = at.pass) => fetch(`${at.url}api/${to}`, { method: body ? 'POST' : 'GET', headers: { 'x-pass': pass }, body: body && JSON.stringify(body) });
+  assert.equal((await get('back', null, 'x')).status, 403); assert.equal((await get('find', { word: 'Dad' }, 'x')).status, 403);
+  const text = await (await get('back')).text(), b = JSON.parse(text);
+  assert.match(b.name, /^nog-phone-/); assert.equal(b.net.answer, 'ENOTFOUND'); assert.deepEqual(b.keys, []); assert.equal(b.links, 4);
+  assert.ok(b.files.some((f) => f.name === 'server.js')); assert.doesNotMatch(text, /guess|\/bin|bathroom/);
+  const find = async (word) => (await get('find', { word })).json();
+  // Everybody's name is there the same number of times, whoever's phone it is.
+  const [dad, tobi] = [await find('Dad'), await find('Tobi')];
+  assert.equal(dad.hits.filter((h) => h.file === 'state.json').length, 1); assert.equal(tobi.hits.filter((h) => h.file === 'state.json').length, 1);
+  for (const secret of ['still in the bathroom', 'five alarms', at.pass, w.store.key('hook')]) assert.equal((await find(secret)).count, 0, secret);
+  assert.ok(!(await find('guesses')).hits.some((h) => h.file === 'state.json')); assert.ok(!(await find('seats')).hits.some((h) => h.file === 'state.json'));
+  assert.equal((await get('find', { word: 'a' })).status, 400); assert.equal((await get('find', { word: { $gt: '' } })).status, 200);
+  assert.equal((await get('find', { word: '../../etc/passwd' })).status, 200);
+  for (const odd of ['a-b', "it's", '(((', '[a', '\\\\', '.*', '$&', '{2}', '/x/']) assert.equal((await get('find', { word: odd })).status, 200, odd);
+  assert.equal((await find('.*')).hits.some((h) => h.file === 'state.json'), false);
+  assert.equal((await get('fill', {})).status, 404);
+});
+
+test('a phone on Nog\'s own shelf has no back to open', async () => {
+  const w = await world({}, { platform: false }); fair(w);
+  const j = await written(w, (await ask(w, ours)).id), [url, pass] = j.url.split('#k=');
+  assert.equal(j.own, false);
+  assert.equal((await (await fetch(`${url}api/phone`, { headers: { 'x-pass': pass } })).json()).back, false);
+  assert.equal((await fetch(`${url}api/back`, { headers: { 'x-pass': pass } })).status, 404);
+  assert.equal((await fetch(`${url}api/find`, { method: 'POST', headers: { 'x-pass': pass }, body: '{"word":"nog"}' })).status, 404);
+});
+
+test('judges have paper of their own, and nobody else can use it', async () => {
+  const w = await world({ NOG_HOUSES: '3', NOG_JUDGES: '1', NOG_BUDGET: '1', NOG_DEMO_PER_DAY: '1' }); fair(w);
+  const code = w.store.key('judges'), about = async (h) => (await fetch(`${w.site}/about.json`, { headers: h })).json();
+  assert.equal((await about({})).judge, false); assert.equal((await about({ 'x-judge': 'guess' })).judge, false); assert.equal((await about({ 'x-judge': code })).judge, true);
+  assert.doesNotMatch(JSON.stringify(await about({})), new RegExp(code));
+  assert.ok((await ask(w, ours)).id); assert.match((await ask(w, ours, 'guess')).error, /share|enough for strangers/);
+  assert.equal((await written(w, (await ask(w, ours, code)).id)).stage, 'done');
+  // Everybody else has spent what they may. The judges' part is still there, until it is gone too.
+  w.purse.pay('visitors', 0.3); w.purse.pay('family', 0.49);
+  assert.equal(w.purse.can('family'), false); assert.equal(w.purse.can('groups'), false); assert.equal(w.purse.can('judges'), true);
+  assert.ok((await ask(w, ours, code)).id);
+  w.purse.pay('judges', 0.23); assert.equal(w.purse.can('judges'), false); assert.match((await ask(w, ours, code)).error, /run out of paper/);
 });
 
 test('the film comes in pieces, and only the film', async () => {

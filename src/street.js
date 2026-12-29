@@ -5,6 +5,7 @@ import { randomBytes } from 'node:crypto';
 import { readdirSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { Store } from './store.js';
+import { equal } from './say.js';
 
 const DAY = 86_400_000, HOUR = 3_600_000;
 const EACH = 2;     // groups one person can add him to
@@ -16,14 +17,18 @@ export class Street {
     store.db.exec('create table if not exists house (code text primary key, chat integer not null unique, who integer, at integer not null, away integer)');
     this.guests = new Map();
     for (const h of store.all('select code from house')) this.guests.set(h.code, this.enter(h.code));
-    this.waiting = new Map();
+    this.waiting = new Map(); this.jury = new Set();
   }
 
-  enter(code) { const nog = this.make(new Store(path.join(this.dir, code)), code); this.tie(nog); return nog; }
+  enter(code) { const nog = this.make(new Store(path.join(this.dir, code)), code, this.judged.includes(code)); this.tie(nog); return nog; }
   tie(nog) { nog.crowded = (tg) => this.homes(tg).length > 1; nog.wrote = (tg) => this.s.set(`at:${tg}`, nog.code); return nog; }
   get all() { return [this.main, ...this.guests.values()]; }
   homes(tg) { return this.all.filter((n) => n.s.person(tg)); }
-  get room() { return Math.max(0, this.c.houses - this.guests.size); }
+  get judged() { return this.s.get('judged') ?? []; }
+  /** Places left, with the judges' ones. */
+  get space() { return Math.max(0, this.c.houses - this.guests.size); }
+  /** Places left for everybody else. */
+  get room() { return Math.max(0, this.space - Math.max(0, this.c.judges - [...this.guests.keys()].filter((c) => this.judged.includes(c)).length)); }
   /** The group with this number, if a Nog lives there. */
   at(chat) { return this.main.s.get('group') === chat ? this.main : this.guests.get(this.s.one('select code from house where chat = ?', chat)?.code); }
 
@@ -41,7 +46,9 @@ export class Street {
     if (m.migrate_to_chat_id || m.migrate_from_chat_id) return this.carry(m.migrate_from_chat_id ?? m.chat.id, m.migrate_to_chat_id ?? m.chat.id);
     const nog = this.at(m.chat.id);
     if (nog) return nog.hear(u);
-    if (/^\/start(@\w+)?\s+\S/.test(m.text ?? '')) { await this.main.hear(u); if (!this.at(m.chat.id)) this.settle(m.chat, m.from?.id); }
+    const word = /^\/start(?:@\w+)?\s+(\S+)/.exec(m.text ?? '')?.[1];
+    if (word && this.c.judges && equal(word, this.s.key('judges'))) { this.jury.add(m.chat.id); return this.settle(m.chat, m.from?.id); }
+    if (word) { await this.main.hear(u); if (!this.at(m.chat.id)) this.settle(m.chat, m.from?.id); }
   }
 
   privately(u, m) {
@@ -71,7 +78,10 @@ export class Street {
     this.waiting.set(chat.id, new Promise((ok) => setTimeout(ok, this.c.settle)).then(async () => {
       if (this.at(chat.id)) return;
       const t = this.main.t, mine = who ? this.s.one('select count(*) n from house where who = ?', who).n : 0;
-      if (this.room && mine < EACH) return this.open(chat, who);
+      // Before he says no, he gives Telegram time to bring the word that somebody from the jury came in with.
+      if (!this.room && this.space && !this.jury.has(chat.id)) await new Promise((ok) => setTimeout(ok, this.c.settle * 2));
+      const judge = this.jury.delete(chat.id);
+      if ((judge ? this.space : this.room) && mine < EACH) return this.open(chat, who, judge);
       const text = !this.c.houses ? 'I already live with a family. One is plenty. You can have a Nog of your own, though, the way to do it is on my page.'
         : mine >= EACH ? 'You have me in two groups already. Leave some for the others.'
           : 'I have as many groups as I can look after just now. Try me again in a day or two, or get a Nog of your own. The way to do it is on my page.';
@@ -81,8 +91,10 @@ export class Street {
   }
   async quiet() { while (this.waiting.size) await Promise.all(this.waiting.values()); }
 
-  async open(chat, who) {
-    const code = randomBytes(6).toString('hex'), nog = this.enter(code);
+  async open(chat, who, judge = false) {
+    const code = randomBytes(6).toString('hex');
+    if (judge) this.s.set('judged', [...this.judged, code]);
+    const nog = this.enter(code);
     this.s.run('insert into house (code, chat, who, at) values (?, ?, ?, ?)', code, chat.id, who ?? null, Date.now());
     this.guests.set(code, nog);
     nog.s.set('bot', this.s.get('bot')); nog.s.set('hears', this.s.get('hears') ?? false);
@@ -102,6 +114,7 @@ export class Street {
   close(nog) {
     if (!this.guests.delete(nog.code)) return;
     this.s.run('delete from house where code = ?', nog.code);
+    if (this.judged.includes(nog.code)) this.s.set('judged', this.judged.filter((c) => c !== nog.code));
     nog.s.db.close();
     rmSync(path.join(this.dir, nog.code), { recursive: true, force: true });
   }

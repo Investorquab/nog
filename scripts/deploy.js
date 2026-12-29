@@ -92,7 +92,7 @@ for (const [id, service, from] of [['nog-fork', 'sprite.fork', HOME], ['nog-dest
 say('4. His settings, his address and his alarm clock');
 await api('PUT', at(HOME), { url_settings: { auth: 'public' } });
 const base = (JSON.parse(await api('GET', at(HOME))).url ?? `https://http--${HOME}--default--${ORG}.sprites.app`).replace(/\/$/, '');
-const settings = { NOG_BASE: base, NOG_DATA: DATA, NOG_ORG: ORG, NOG_SEED: PHONE, NOG_BLANK: blank, NOG_ZONE: ZONE, ...Object.fromEntries(['NOG_EVENING', 'NOG_BRAIN', 'NOG_WRITER', 'NOG_LISTENER', 'NOG_TALKER', 'NOG_HEARER', 'NOG_PAINTER', 'NOG_HOUSES', 'NOG_BUDGET', 'NOG_CHAT_PICTURES', 'NOG_DEMO_WRITER', 'NOG_DEMO_PER_DAY', 'NOG_DEMO_PER_PERSON', 'NOG_DEMO_EVER', 'NOG_SOURCE'].filter((k) => env[k]).map((k) => [k, env[k]])) };
+const settings = { NOG_BASE: base, NOG_DATA: DATA, NOG_ORG: ORG, NOG_SEED: PHONE, NOG_BLANK: blank, NOG_ZONE: ZONE, ...Object.fromEntries(['NOG_EVENING', 'NOG_BRAIN', 'NOG_WRITER', 'NOG_LISTENER', 'NOG_TALKER', 'NOG_HEARER', 'NOG_PAINTER', 'NOG_HOUSES', 'NOG_JUDGES', 'NOG_BUDGET', 'NOG_CHAT_PICTURES', 'NOG_DEMO_WRITER', 'NOG_DEMO_PER_DAY', 'NOG_DEMO_PER_PERSON', 'NOG_DEMO_EVER', 'NOG_SOURCE'].filter((k) => env[k]).map((k) => [k, env[k]])) };
 await put(HOME, `${APP}/nog.env`, `${Object.entries(settings).map(([k, v]) => `${k}='${String(v).replace(/[\n']/g, '')}'`).join('\n')}\n`);
 const quiet = '--disable-warning=ExperimentalWarning';
 await api('PUT', at(HOME, '/services/http'), { endpoint: { port: 8080, protocol: 'http' }, process: { argv: [hn, quiet, '--env-file=nog.env', 'src/main.js'], cwd: APP }, restart: 'always', description: 'Nog' });

@@ -52,6 +52,10 @@ p{margin:0 0 14px}
 .pic{margin:0 0 18px}.pic svg,.pic img{width:100%;display:block;border-radius:6px}.pic figcaption{font-size:16px;margin-top:6px}
 .lost{aspect-ratio:4/3;background:#2a2730;color:#fff;border-radius:6px;display:grid;place-content:center;padding:22px;text-align:center}
 .lost small{display:block;font-size:14px;margin-bottom:6px;color:#cfc8d6}
+.back form{margin:0}.back label{font-weight:700}.ask{display:flex;gap:8px;margin-top:4px}.ask input{flex:1;border:2px solid var(--ink);border-radius:10px;padding:8px 12px;min-height:50px;background:#fff}.ask .big{width:auto;margin:0;min-height:50px;padding:8px 18px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}.tags button{border:2px solid var(--ink);border-radius:10px;background:#fff;min-height:44px;padding:4px 13px;font-weight:700;font-size:16px}.tags button:hover{background:var(--foam)}
+.hit{border-left:4px solid var(--red);padding-left:12px;font-size:15px;margin:0 0 10px}.hit b{display:block}
+.back dl{margin:18px 0 0}.back dt{font-weight:800;border-top:2px solid var(--ink);padding-top:10px}.back dd{margin:2px 0 14px}.back ul{list-style:none;margin:0;padding:0;font-size:15px}.back li{display:flex;justify-content:space-between;gap:12px;padding:3px 0}.less{font-size:15px;color:var(--mute)}
 .page{white-space:pre-line}
 .page .h{font-size:27px;white-space:normal}
 @media (prefers-reduced-motion:no-preference){.glass>.app{animation:open .16s ease-out}@keyframes open{from{transform:scale(.94)}}.apps button:active{transform:scale(.94)}}

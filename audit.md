@@ -2,7 +2,7 @@
 
 An internal review, not one by an outside firm. The first table ran against the stand-ins in [`test/fakes.js`](test/fakes.js), the second on Fly.io. **Nothing has been attacked on the real Telegram yet.**
 
-Last run: 29 December 2026. `npm run check`: 51 tests, 51 pass.
+Last run: 29 December 2026. `npm run check`: 56 tests, 56 pass.
 
 ## What there is to protect
 
@@ -40,6 +40,10 @@ Last run: 29 December 2026. `npm run check`: 51 tests, 51 pass.
 | A model that answers with links, shouting, essays or the wrong type | Stripped, or replaced by a line of his own | `what a model says cannot carry links...` |
 | Making him destroy a Sprite that isn't a phone | He refuses, before asking the platform | `he only throws away what is his` |
 | Making him write all day on the public page | Four phones a visitor and 60 altogether, each day | `visitors get a real phone, a few times...` |
+| Opening the back of a phone: looking for the owner, the whisper, other people's guesses or their links | It shows the names, which everybody has. The rest isn't in what it can search, and it says so | `the back of a phone shows the computer...` |
+| Giving the back of a phone a path or a command | It is a word to look for, and nothing else. There is no command line behind it | `the back of a phone shows the computer...` |
+| Opening the back of a phone that Nog keeps himself, which would be the back of Nog | 404 | `a phone on Nog's own shelf has no back to open` |
+| Using the money or the places that are kept for judges | Their link has a code in it, and the page never gives it away | `judges have paper of their own...`, `a place is kept for the judges...` |
 | Everything a person or model wrote, put on a page | It goes in as text, never as HTML. The page also forbids inline scripts | by reading, and the content security policy |
 
 ## On Fly.io, 28 December
@@ -54,6 +58,7 @@ These were sent from inside `nog-home`: to Nog directly, and to a real phone at 
 | Filling it a second time, from Nog | 409 |
 | Guessing twice | The first guess stands |
 | From inside the phone: the internet, Nog, any connector | Nothing can be reached. It has no connectors |
+| The back of the phone (29 December): no link, paths, commands, `(((a-b`, its state file by address, the scrambled links, a huge request, deleting | 403, 404 or 413, or a search that finds nothing. It says its own name, and that it can't find fly.io |
 | From inside the phone: looking for the whisper it was made from | It isn't there |
 
 | Attack on Nog | What happened |
@@ -74,6 +79,7 @@ These were sent from inside `nog-home`: to Nog directly, and to a real phone at 
 | N-5 | Low | An address of `//` was answered with a 500. Nothing leaked and he stayed up | It gets a 404 |
 | N-6 | Medium | In the group he answered the wrong person, and told people to guess after the game was over | He is given the name, the state of the game and the last lines |
 | N-7 | Medium | A small group that turned into a big one could have looked like a second group, and he would have left it | He waits for Telegram to say that it is the same one |
+| N-8 | Medium | At eight in the evening he threw away every visitor's phone with the family's, also one that was a minute old | Visitors' phones are on a list of their own, with a time for each |
 
 ## Known, and left
 

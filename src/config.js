@@ -29,6 +29,8 @@ export function config(env = process.env) {
     source: env.NOG_SOURCE || '',
     // Other groups that may add him, besides his own. Whoever runs him pays for them, so it starts at none.
     houses: number(env.NOG_HOUSES, 0),
+    // How many of those places are kept for judges, who come with a link of their own. With any, some of the money is kept too.
+    judges: Math.min(number(env.NOG_JUDGES, 0), number(env.NOG_HOUSES, 0)),
     // Dollars for models, all together. 0 is no limit.
     budget: number(env.NOG_BUDGET, 0),
     chatPictures: env.NOG_CHAT_PICTURES !== 'no',
