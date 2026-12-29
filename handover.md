@@ -26,10 +26,11 @@ For whoever picks this up next. Kept up to date with what is true, not what is p
 
 ## Next, in this order
 
-1. Add the bot to a second group, and let a group switch listening on.
-2. A real family plays a real day.
-3. Attack the Telegram side for real, and add it to `audit.md`.
-4. Video, post, form. The deadline is 2 January, 07:59 UTC.
+1. Change the bot's key in BotFather, put the new one in the Telegram connector, and run the deploy. Its report must say PASS for Telegram.
+2. Make the repository public, set `NOG_SOURCE` to its address and deploy again, so the page links to the guide and to `audit.md`.
+3. Post with the film, then send the form. The deadline is 2 January, 07:59 UTC.
+
+After that: a second group on the real Telegram, a family that plays for a week, and voice notes.
 
 ## Decisions worth knowing
 
