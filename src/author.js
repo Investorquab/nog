@@ -30,7 +30,7 @@ export async function read(brain, { family, phone, facts }) {
 
 /** Draws the pictures and makes them small enough for a phone on a slow connection. */
 export async function develop(brain, phone) {
-  const photos = await Promise.all(phone.photos.map(async (f) => {
+  const photos = await Promise.all(phone.photos.slice(0, brain.pictures ?? 2).map(async (f) => {
     const bytes = await brain.draw(picture(f.shows));
     return { ...f, ...(bytes ? { src: await small(bytes) } : {}) };
   }));

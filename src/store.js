@@ -15,6 +15,7 @@ create table if not exists secret (
 create table if not exists day (
   id integer primary key, state text not null, owner integer, strange text, phone text not null, names text not null, answer text not null,
   sprite text, url text, at integer not null, step integer not null default 0, first integer not null default 0, nudged integer not null default 0, over integer);
+create table if not exists note (id integer primary key, about integer not null references person(id), text text not null, at integer not null, day integer);
 create table if not exists pass (token text primary key, day integer not null, person integer not null, seat integer not null);
 create table if not exists guess (day integer not null, person integer not null, who text not null, told text, primary key (day, person));
 create table if not exists seen (id integer primary key, at integer not null);

@@ -10,6 +10,8 @@ import { Sprites, stayAwake } from './sprites.js';
 import { Shelf } from './shelf.js';
 import { Nog } from './nog.js';
 import { Demo } from './demo.js';
+import { Purse } from './purse.js';
+import { Street } from './street.js';
 import { web } from './web.js';
 
 /** Puts Nog together from whatever is connected, and says what is missing. */
@@ -17,16 +19,22 @@ export async function build(c = config(), over = {}) {
   const log = over.log ?? ((l) => console.log(`${new Date().toISOString()} ${l}`));
   const store = over.store ?? new Store(c.data);
   const list = over.connections ?? (await connectors(c.gateway));
-  const tg = find(list, 'telegram'), ai = find(list, c.brain);
+  const tg = find(list, 'telegram', 'file'), files = find(list.filter((x) => /telegram/i.test(JSON.stringify(x))), 'file'), ai = find(list, c.brain);
   const real = c.blank && (existsSync(c.socket) || /^https?:/.test(c.socket));
-  const brain = ai ? new Brain(ai, { listener: c.listener, painter: c.painter }) : null;
+  const purse = new Purse(store, c.budget), base = ai ? new Brain(ai, { listener: c.listener, painter: c.painter }) : null;
+  const brain = base?.from(purse, 'family') ?? null;
   const sprites = over.sprites ?? (real ? new Sprites({ ...c }) : null);
   const shelf = new Shelf(c.data, c.base);
   const awake = real ? stayAwake : async () => {};
   const missing = brain ?? { models: {}, ask: async () => { throw new Error('no model is connected'); }, json: async () => { throw new Error('no model is connected'); }, draw: async () => null };
-  const nog = tg ? new Nog({ store, telegram: new Telegram(tg), brain: missing, sprites, shelf, config: c, log, awake }) : null;
-  const demo = new Demo({ store, brain, sprites, shelf, config: c, log, awake });
-  return { c, store, nog, demo, shelf, sprites, brain, log, has: { telegram: Boolean(tg), model: Boolean(ai), sprites: Boolean(sprites) } };
+  const t = tg ? new Telegram(tg, fetch, files) : null, same = { sprites, shelf, log, awake };
+  const nog = t ? new Nog({ ...same, store, telegram: t, brain: missing, config: c }) : null;
+  // The other groups get the cheaper writer and one picture a phone.
+  const guests = base?.from(purse, 'groups', { pictures: 1 }) ?? missing;
+  const street = nog ? new Street({ store, main: nog, config: c, log, awake, make: (theirs, code) => new Nog({ ...same, store: theirs, code, telegram: t.room(code), brain: guests, config: { ...c, writer: c.demoWriter } }) }) : null;
+  street?.tie(nog);
+  const demo = new Demo({ ...same, store, brain: base?.from(purse, 'visitors', { pictures: 1 }) ?? null, config: c, street });
+  return { c, store, nog, street, purse, demo, shelf, sprites, brain, log, has: { telegram: Boolean(tg), files: Boolean(files), model: Boolean(ai), sprites: Boolean(sprites) } };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
@@ -36,8 +44,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   store.key('inside');
   if (nog) {
     try {
-      store.set('bot', (await nog.t.me()).username);
-      if (c.base.startsWith('https://')) await nog.t.call('setWebhook', { url: `${c.base}/tg`, secret_token: store.key('hook'), allowed_updates: ['message', 'callback_query', 'my_chat_member'], max_connections: 4 });
+      const me = await nog.t.me();
+      for (const n of all.street.all) { n.s.set('bot', me.username); n.s.set('hears', me.can_read_all_group_messages === true); }
+      if (c.base.startsWith('https://')) await nog.t.call('setWebhook', { url: `${c.base}/tg`, secret_token: store.key('hook'), allowed_updates: ['message', 'callback_query', 'my_chat_member'], max_connections: 20 });
     } catch (e) { log(`telegram: ${e.message}`); }
     nog.sweep().catch((e) => log(e.message));
   }

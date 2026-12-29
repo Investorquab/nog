@@ -1,5 +1,6 @@
 // The alarm clock's finger. Fly.io's automations run this, and it asks the Nog that is already up to do the job.
-//   node src/ring.js morning          node src/ring.js evening again
+//   node src/ring.js tick             whatever is due, in every group
+//   node src/ring.js evening again    one thing now, for his own family
 import { config } from './config.js';
 import { Store } from './store.js';
 const [, , job, again] = process.argv, c = config();

@@ -24,8 +24,16 @@ export function config(env = process.env) {
     writer: env.NOG_WRITER || 'anthropic/claude-opus-5.6',
     listener: env.NOG_LISTENER || 'anthropic/claude-haiku-5.5',
     talker: env.NOG_TALKER || 'anthropic/claude-sonnet-5.6',
+    hearer: env.NOG_HEARER || 'google/gemini-2.5-flash-lite',
     painter: env.NOG_PAINTER ?? 'google/gemini-3.1-flash-lite-image',
     source: env.NOG_SOURCE || '',
+    // Other groups that may add him, besides his own. Whoever runs him pays for them, so it starts at none.
+    houses: number(env.NOG_HOUSES, 0),
+    // Dollars for models, all together. 0 is no limit.
+    budget: number(env.NOG_BUDGET, 0),
+    chatPictures: env.NOG_CHAT_PICTURES !== 'no',
+    settle: number(env.NOG_SETTLE_MS, 2500),
+    luck: () => Math.random() < 0.4,
     // What strangers on the public page may cost in a day.
     demoPerDay: number(env.NOG_DEMO_PER_DAY, 60),
     demoEver: number(env.NOG_DEMO_EVER, 0),

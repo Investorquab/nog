@@ -205,6 +205,6 @@ test('a name with a picture in it is only the name', async () => {
   const w = await world();
   await w.movedIn();
   await w.text(2, 'call me something else');
-  await w.nog.called(w.store.person(2), 2, 'Cecil \u{1F43E}\uFE0F', true);
-  assert.equal(w.store.person(2).name, 'Cecil');
+  await w.nog.called(w.store.person(2), 2, 'Ada \u{1F43E}\uFE0F', true);
+  assert.equal(w.store.person(2).name, 'Ada');
 });

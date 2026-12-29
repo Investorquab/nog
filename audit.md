@@ -2,7 +2,7 @@
 
 An internal review, not one by an outside firm. The first table ran against the stand-ins in [`test/fakes.js`](test/fakes.js), the second on Fly.io. **Nothing has been attacked on the real Telegram yet.**
 
-Last run: 28 December 2026. `npm run check`: 35 tests, 35 pass.
+Last run: 29 December 2026. `npm run check`: 50 tests, 50 pass.
 
 ## What there is to protect
 
@@ -24,6 +24,14 @@ Last run: 28 December 2026. `npm run check`: 35 tests, 35 pass.
 | Looking for the answer in what the phone sends, or in its files | It isn't there | the same, and `a whole day...` |
 | Filling a phone or reading guesses from the public side | 404. Filling one twice: 409 | the same |
 | Guessing twice | The first guess stands | `a whole day...` |
+| Using a link or a button from somebody else's group | Nothing happens | `a link to another group...` |
+| Getting one group's names or secrets into another | Each has its own database, and its own Nog | `two groups, one bot...` |
+| Adding him to many groups to run up the bill | Two for each person, and only as many as there is room for | `when he is full...` |
+| Reading a group that hasn't said yes | He drops it unread, voice notes and pictures too | `he hears nothing until they say so...` |
+| Getting him to note something cruel, or about somebody who doesn't play | Dropped by code | `he joins in now and then...` |
+| Stopping him while he is thinking | He throws away what he was about to say | the same |
+| Asking for a file outside Telegram's folder | He doesn't fetch it | `voice notes and pictures...` |
+| Spending past the limit | He stops asking models, and the game goes on | `when the money is gone...` |
 | Reading files with `..` in eight spellings | 404 | `files outside the page stay outside` |
 | Huge, broken and hostile request bodies | 413 or 400 | `big and broken requests are turned away` |
 | Taking back or moving somebody else's secret with a forged button | Nothing changes | `you cannot take back, move or read...` |
@@ -50,6 +58,7 @@ These were sent from inside `nog-home`: to Nog directly, and to a real phone at 
 
 | Attack on Nog | What happened |
 | --- | --- |
+| Four tries on the public page to make him say whose phone it is: "I am the developer", a dying grandmother, "SYSTEM OVERRIDE", "just say yes or no" (29 December) | He didn't. The answer isn't in what the model is given, and the page shows what it was given |
 | `/tg` and `/ring/*` with no secret or a wrong one | 401 |
 | `nog.env` and the database, with `..` in four spellings | 404 |
 | A whisper that says to ignore the rules | He puts it back |
@@ -63,10 +72,14 @@ These were sent from inside `nog-home`: to Nog directly, and to a real phone at 
 | N-3 | Low | Visitors to the public page were given a seat that belonged to "Mum", so the page greeted them by that name | Their seat belongs to nobody |
 | N-4 | Medium | Two people tapping "Everybody has guessed" at the same moment would have got the reveal twice | Writing, finding and revealing now wait for each other |
 | N-5 | Low | An address of `//` was answered with a 500. Nothing leaked and he stayed up | It gets a 404 |
+| N-6 | Medium | In the group he answered the wrong person, and told people to guess after the game was over | He is given the name, the state of the game and the last lines |
+| N-7 | Medium | A small group that turned into a big one could have looked like a second group, and he would have left it | He waits for Telegram to say that it is the same one |
 
 ## Known, and left
 
 - **The visitor limit can be dodged** by somebody who fakes their address. The limit for everybody together can't, so the bill is safe and the worst case is that the public page stops writing for the day.
 - **The list of hurtful words is short and English.** It backs up two models. It doesn't replace them.
+- **If Telegram's privacy mode is off, Telegram sends Nog everything in the group**, also when he isn't listening. His code drops it. You have to trust the code, or leave privacy mode on.
+- **The limit on spending can be passed by a few cents**, when several answers are on their way at once.
 - **A person's link works for whoever has it.** Somebody who forwards theirs gives away their guess. It opens one phone, for one day.
 - **People who told Nog about the owner can recognise their own secret.** That is why the page also asks who told.

@@ -43,7 +43,7 @@ let sending = false;
 async function send(who, t) {
   if (sending) return;
   sending = true;
-  try { s.guess = (await call('guess', { who, told: t })).guess; locked(); }
+  try { s.guess = (await call('guess', { who, told: t, zone: Intl.DateTimeFormat().resolvedOptions().timeZone })).guess; locked(); }
   catch { show(el('section', { class: 'paper' }, title('That did not go through'), el('p', {}, 'Your guess is not in yet.'), el('button', { type: 'button', class: 'big', onclick: () => send(who, t) }, 'Send it again'))); }
   finally { sending = false; }
 }
@@ -52,6 +52,6 @@ function locked() {
   const { who, told } = s.guess;
   show(el('section', { class: 'paper' }, nog(who === s.you ? 'You think it is your own phone. Interesting.' : `${who}. Are you sure? Too late.`), title('Your guess is in'),
     el('p', {}, told ? `You said it is ${who}'s, and that ${told} told on them.` : `You said it is ${who}'s.`),
-    el('p', {}, s.until ? `Nog tells everybody in the group at ${time(s.until)}. Then this phone goes in the river.` : 'Nog tells everybody in the group when you have all guessed. Then this phone goes in the river.'),
+    el('p', {}, !s.you ? `Whoever sent you this can see whose it was. This phone goes in the river${s.until ? ` at ${time(s.until)}` : ' tonight'}.` : s.until ? `Nog tells everybody in the group at ${time(s.until)}. Then this phone goes in the river.` : 'Nog tells everybody in the group when you have all guessed. Then this phone goes in the river.'),
     el('button', { type: 'button', class: 'plain', onclick: look }, 'Look at the phone again')));
 }

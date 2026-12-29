@@ -56,11 +56,11 @@ export class Phone {
     const { phone, names, until, made, guesses } = this.s;
     return { phone, names: names.map((n) => n.name), who: names.map((n) => n.who), you: names[seat]?.name ?? null, until, made, guess: guesses[seat] ?? null };
   }
-  guess(seat, { who, told }) {
+  guess(seat, { who, told, zone }) {
     const names = this.s.names.map((n) => n.name);
     if (this.s.guesses[seat]) return { late: true, guess: this.s.guesses[seat] };
     if (!names.includes(who)) throw Object.assign(new Error('nobody by that name'), { status: 400 });
-    this.s.guesses[seat] = { who, told: names.includes(told) && told !== names[seat] ? told : null };
+    this.s.guesses[seat] = { who, told: names.includes(told) && told !== names[seat] ? told : null, ...(typeof zone === 'string' && /^[A-Za-z]+(\/[\w+-]+){0,2}$/.test(zone) && zone.length <= 40 ? { zone } : {}) };
     this.save();
     return { guess: this.s.guesses[seat] };
   }

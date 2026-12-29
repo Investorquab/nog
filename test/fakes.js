@@ -24,12 +24,16 @@ export const goodPhone = () => ({
 
 export class Telegram {
   sent = []; calls = []; members = new Map(); fail = null; n = 100;
+  files = new Map(); admin = false; hears = false;
   handler = async (req, res) => {
+    if (req.url.startsWith('/gw/files/')) { const f = this.files.get(req.url.slice(10)); res.writeHead(f ? 200 : 404); return res.end(f); }
     const method = req.url.split('/').pop(), b = await read(req);
     this.calls.push({ method, ...b });
     const bad = this.fail?.(method, b);
     if (bad) return reply(res, bad.error_code, { ok: false, ...bad });
-    if (method === 'getMe') return reply(res, 200, { ok: true, result: { id: 1, is_bot: true, username: 'nog_test_bot' } });
+    if (method === 'getMe') return reply(res, 200, { ok: true, result: { id: 1, is_bot: true, username: 'nog_test_bot', can_read_all_group_messages: this.hears } });
+    if (method === 'getFile') return reply(res, 200, { ok: true, result: { file_path: b.file_id, file_size: 10 } });
+    if (method === 'getChatMember' && b.user_id === 1 && this.admin) return reply(res, 200, { ok: true, result: { status: 'administrator' } });
     if (method === 'getChatMember') return reply(res, 200, { ok: true, result: { status: this.members.get(b.user_id) ?? 'left' } });
     if (method === 'sendMessage') { const m = { ...b, message_id: ++this.n }; this.sent.push(m); return reply(res, 200, { ok: true, result: { message_id: m.message_id } }); }
     if (method === 'editMessageText') this.sent.push({ ...b, edited: true });
@@ -41,7 +45,8 @@ export class Telegram {
 
 /** Models that say what they are told to. `listener`, `writer` and `reader` can each be replaced by a test. */
 export class Models {
-  asked = []; writer = () => goodPhone(); painter = () => null; group = () => 'I heard that.';
+  asked = []; writer = () => goodPhone(); painter = () => null; group = () => 'I heard that.'; mull = () => ({ notes: [], say: '', picture: '' });
+  hearer = () => 'Dad says five minutes away and he is in the shower'; looker = () => 'A burnt pot next to a new one.';
   reader = () => ({ owner: /The phone belongs to (.*)\./.exec(this.asked.findLast((a) => a.who === 'writer').user)[1], kind: true, why: '' });
   listener = (user) => {
     const family = /The family: (.*)\./.exec(user)[1].split(', '), text = JSON.parse(/Their message: (.*)$/s.exec(user)[1]);
@@ -51,11 +56,11 @@ export class Models {
     const b = await read(req);
     if (req.url !== '/v1/chat/completions') return reply(res, 404, {});
     if (b.modalities) { const src = this.painter(b.messages[0].content); return reply(res, 200, { choices: [{ message: { images: src ? [{ image_url: { url: src } }] : [] } }] }); }
-    const [system, user] = b.messages.map((m) => m.content), who = system.includes('Tonight you write') ? 'writer' : system.includes('Somebody found a phone') ? 'reader' : system.includes('"kind":"secret"') ? 'listener' : 'group';
-    this.asked.push({ who, model: b.model, user });
+    const [system, user] = b.messages.map((m) => m.content), who = Array.isArray(user) ? (user[0].type === 'input_audio' ? 'hearer' : 'looker') : system.includes('what they have just been saying') ? 'mull' : system.includes('Tonight you write') ? 'writer' : system.includes('Somebody found a phone') ? 'reader' : system.includes('"kind":"secret"') ? 'listener' : 'group';
+    this.asked.push({ who, model: b.model, user, system });
     let a = await this[who](user);
     if (a?.status) return reply(res, a.status, { error: { message: a.message } });
-    reply(res, 200, { choices: [{ message: { content: typeof a === 'string' ? a : `Here:\n\`\`\`json\n${JSON.stringify(a)}\n\`\`\`` } }] });
+    reply(res, 200, { usage: { cost: this.cost ?? 0 }, choices: [{ message: { content: typeof a === 'string' ? a : `Here:\n\`\`\`json\n${JSON.stringify(a)}\n\`\`\`` } }] });
   };
 }
 
@@ -85,8 +90,8 @@ export class Platform {
 export async function world(env = {}, { platform = true } = {}) {
   const tg = new Telegram(), models = new Models(), plat = new Platform(), logs = [];
   const [t, m, p] = await Promise.all([listen(tg.handler), listen(models.handler), listen(plat.handler)]);
-  const c = config({ NOG_DATA: mkdtempSync(path.join(tmpdir(), 'nog-')), NOG_BASE: 'http://nog.test', NOG_PAUSE_MS: '0', NOG_ZONE: 'Africa/Lagos', NOG_PAINTER: '', ...(platform ? { NOG_SOCKET: p.url, NOG_BLANK: 'blank-1', NOG_ORG: 'test' } : {}), ...env });
-  const all = await build(c, { log: (l) => logs.push(l), connections: [{ provider: 'custom_api', name: 'Telegram', gateway_base_url: `${t.url}/gw/telegram` }, { provider: 'openrouter', gateway_base_url: m.url }] });
+  const c = config({ NOG_DATA: mkdtempSync(path.join(tmpdir(), 'nog-')), NOG_BASE: 'http://nog.test', NOG_PAUSE_MS: '0', NOG_SETTLE_MS: '0', NOG_ZONE: 'Africa/Lagos', NOG_PAINTER: '', ...(platform ? { NOG_SOCKET: p.url, NOG_BLANK: 'blank-1', NOG_ORG: 'test' } : {}), ...env });
+  const all = await build(c, { log: (l) => logs.push(l), connections: [{ provider: 'custom_api', name: 'Telegram', gateway_base_url: `${t.url}/gw/telegram` }, ...(env.FILES ? [{ provider: 'custom_api', name: 'Telegram files', gateway_base_url: `${t.url}/gw/files` }] : []), { provider: 'openrouter', gateway_base_url: m.url }] });
   if (all.sprites) { all.sprites.door = (n) => plat.phones.get(n)?.door.url ?? 'http://127.0.0.1:1'; all.sprites.look = (n) => `${plat.phones.get(n)?.look.url}/`; }
   const site = await listen(web({ ...all, config: c }));
   if (!env.NOG_BASE) c.base = site.url;

@@ -92,15 +92,18 @@ for (const [id, service, from] of [['nog-fork', 'sprite.fork', HOME], ['nog-dest
 say('4. His settings, his address and his alarm clock');
 await api('PUT', at(HOME), { url_settings: { auth: 'public' } });
 const base = (JSON.parse(await api('GET', at(HOME))).url ?? `https://http--${HOME}--default--${ORG}.sprites.app`).replace(/\/$/, '');
-const settings = { NOG_BASE: base, NOG_DATA: DATA, NOG_ORG: ORG, NOG_SEED: PHONE, NOG_BLANK: blank, NOG_ZONE: ZONE, ...Object.fromEntries(['NOG_EVENING', 'NOG_BRAIN', 'NOG_WRITER', 'NOG_LISTENER', 'NOG_TALKER', 'NOG_PAINTER', 'NOG_DEMO_WRITER', 'NOG_DEMO_PER_DAY', 'NOG_DEMO_PER_PERSON', 'NOG_DEMO_EVER', 'NOG_SOURCE'].filter((k) => env[k]).map((k) => [k, env[k]])) };
+const settings = { NOG_BASE: base, NOG_DATA: DATA, NOG_ORG: ORG, NOG_SEED: PHONE, NOG_BLANK: blank, NOG_ZONE: ZONE, ...Object.fromEntries(['NOG_EVENING', 'NOG_BRAIN', 'NOG_WRITER', 'NOG_LISTENER', 'NOG_TALKER', 'NOG_HEARER', 'NOG_PAINTER', 'NOG_HOUSES', 'NOG_BUDGET', 'NOG_CHAT_PICTURES', 'NOG_DEMO_WRITER', 'NOG_DEMO_PER_DAY', 'NOG_DEMO_PER_PERSON', 'NOG_DEMO_EVER', 'NOG_SOURCE'].filter((k) => env[k]).map((k) => [k, env[k]])) };
 await put(HOME, `${APP}/nog.env`, `${Object.entries(settings).map(([k, v]) => `${k}='${String(v).replace(/[\n']/g, '')}'`).join('\n')}\n`);
 const quiet = '--disable-warning=ExperimentalWarning';
 await api('PUT', at(HOME, '/services/http'), { endpoint: { port: 8080, protocol: 'http' }, process: { argv: [hn, quiet, '--env-file=nog.env', 'src/main.js'], cwd: APP }, restart: 'always', description: 'Nog' });
 await api('POST', at(HOME, '/services/http/restart'));
 await up(HOME, 'localhost:8080/healthz');
-const [eh, em] = (env.NOG_EVENING || '20:00').split(':').map(Number);
-for (const [name, h, m] of [['night', 4, 40], ['morning', 7, 30], ['nudge', 13, 10], ['evening', eh, em]]) {
-  const alarm = { when: { type: 'cron', expression: `${m} ${h} * * *`, timezone: ZONE }, enabled: true, action: { type: 'exec', argv: ['/bin/sh', '-c', `cd ${APP} && ${hn} ${quiet} --env-file=nog.env src/ring.js ${name}`], timeout: 900, after: 'sleep_if_woken' } };
+const [eh, em] = (env.NOG_EVENING || '20:00').split(':').map(Number), many = Number(env.NOG_HOUSES) > 0;
+// One family needs four alarms a day. Groups in other places have other mornings, so then he looks at every clock each half hour.
+const alarms = many ? [['tick', '*/30 * * * *']] : [['night', '40 4 * * *'], ['morning', '30 7 * * *'], ['nudge', '10 13 * * *'], ['evening', `${em} ${eh} * * *`]];
+for (const old of many ? ['night', 'morning', 'nudge', 'evening'] : ['tick']) await api('DELETE', at(HOME, `/automations/${old}`), null, { fine: missing });
+for (const [name, expression] of alarms) {
+  const alarm = { when: { type: 'cron', expression, timezone: ZONE }, enabled: true, action: { type: 'exec', argv: ['/bin/sh', '-c', `cd ${APP} && ${hn} ${quiet} --env-file=nog.env src/ring.js ${name}`], timeout: 900, after: 'sleep_if_woken' } };
   if ((await api('PUT', at(HOME, `/automations/${name}`), alarm, { fine: [/time ?zone/i] })) === null) { await api('DELETE', at(HOME, `/automations/${name}`)); await api('PUT', at(HOME, `/automations/${name}`), alarm); }
 }
 

@@ -5,33 +5,31 @@ import path from 'node:path';
 import { ROOT } from './config.js';
 import { banned } from './check.js';
 import { develop, write } from './author.js';
-import { GROUP, LISTENER } from './words.js';
+import { LISTENER } from './words.js';
+import { Ears } from './ears.js';
+import { and, big, nameOf, number, same, spoken } from './say.js';
 import { pause } from './telegram.js';
 import { hash } from '../phone/server.js';
 
 const NEED = 3;            // people, before there is a game
 const POCKET = 6;          // secrets one person can have waiting
-const ANSWERS = 60;        // things Nog says back in the group in a day
-const EARLIER = 12;        // lines of the talk he keeps in his head. They are never written down
 const DAY = 86_400_000;
+const LOOKING = 'Right. Give me two minutes. I am looking under the sofa.';
+export const valid = (z) => { try { return typeof z === 'string' && Boolean(new Intl.DateTimeFormat('en', { timeZone: z })); } catch { return false; } };
 
-const and = (l) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} and ${l.at(-1)}`);
-const number = (n) => ['nobody', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][n] ?? String(n);
-const big = (s) => s[0].toUpperCase() + s.slice(1);
 const any = (l) => l[randomInt(l.length)];
 const mix = (l) => { const a = [...l]; for (let i = a.length - 1; i > 0; i--) { const j = randomInt(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const same = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
-/** What a model says to a person: one short paragraph, no links, no shouting. */
-const spoken = (v, or) => { const s = (typeof v === 'string' ? v : '').replace(/https?:\S+|www\.\S+|@\w+/gi, '').replace(/\p{Extended_Pictographic}/gu, '').replace(/\s*[\u2014\u2013]\s*/g, ', ').replace(/!+/g, '.').replace(/\s+/g, ' ').replace(/ (?=[.,?])/g, '').trim(); return s && s.length <= 320 && !banned(s) ? s : or; };
 
 export const strange = readdirSync(path.join(ROOT, 'strange')).filter((f) => f.endsWith('.json')).sort()
   .map((f) => ({ id: f.slice(0, -5), ...JSON.parse(readFileSync(path.join(ROOT, 'strange', f), 'utf8')) }));
 
 export class Nog {
-  constructor({ store, telegram, brain, sprites, shelf, config, log = console.log, awake = async () => {} }) {
-    Object.assign(this, { s: store, t: telegram, brain, sprites, shelf, c: config, log, awake });
+  constructor({ store, telegram, brain, sprites, shelf, config, code = '', log = console.log, awake = async () => {} }) {
+    Object.assign(this, { s: store, t: telegram, brain, sprites, shelf, c: config, code, log, awake });
     this.line = Promise.resolve();
-    this.talk = [];
+    this.ears = new Ears(this);
+    // Set by the street: does this person live in more than one group, and remember that he wrote to them last.
+    this.crowded = () => false; this.wrote = () => {};
   }
 
   // ---- the door ------------------------------------------------------------------------------------------------
@@ -46,86 +44,57 @@ export class Nog {
   async take(u) {
     if (!Number.isInteger(u.update_id) || !this.s.fresh(u.update_id)) return;
     try {
+      this.s.set('heard', Date.now());
       if (u.callback_query) return await this.pressed(u.callback_query);
-      if (u.my_chat_member) return await this.moved(u.my_chat_member);
       const m = u.message;
       if (!m || !m.from || m.from.is_bot) return;
-      if (m.migrate_to_chat_id && m.chat.id === this.s.get('group')) return void this.s.set('group', m.migrate_to_chat_id);
       return m.chat.type === 'private' ? await this.privately(m) : await this.inGroup(m);
     } catch (e) { this.log(`update ${u.update_id}: ${e.message}`); }
   }
 
   get bot() { return this.s.get('bot'); }
-  link(word) { return `https://t.me/${this.bot}?start=${word}`; }
+  link(word) { return `https://t.me/${this.bot}?start=${word}${this.code ? `-${this.code}` : ''}`; }
   /** The address that moves Nog into a group. Whoever deploys him gets it, and nobody else. */
   get key() { return `https://t.me/${this.bot}?startgroup=${this.s.key('house')}`; }
-
-  async moved(m) {
-    const group = this.s.get('group');
-    if (m.chat.type === 'private') {
-      if (['kicked', 'left'].includes(m.new_chat_member?.status)) this.leave(this.s.person(m.from.id));
-      return;
-    }
-    if (!['member', 'administrator'].includes(m.new_chat_member?.status) || !group || group === m.chat.id) return;
-    await this.t.say(m.chat.id, 'I already live with a family. One is plenty. You can have a Nog of your own, though, the way to do it is on my page.', [[['Get your own Nog', this.c.base]]]).catch(() => {});
-    await this.t.call('leaveChat', { chat_id: m.chat.id }).catch(() => {});
-  }
 
   async inGroup(m) {
     const [, word, rest = ''] = /^\/(\w+)(?:@\w+)?\s*(.*)$/s.exec(m.text ?? '') ?? [];
     const group = this.s.get('group');
-    if (word === 'start' && rest.trim() === this.s.key('house') && (!group || group === m.chat.id)) {
-      this.s.set('group', m.chat.id);
-      return this.t.say(m.chat.id, [
-        'Hello. I am Nog. I live here now.',
-        'Every night you each tell me, in private, one funny thing that somebody else in here does. In the morning I find a phone, and you guess whose it is. In the evening I say whose it was. And who told me.',
-        `I need ${number(NEED)} of you. Tap to come in.`].join('\n\n'), [[['Come in', this.link('in')]]]);
-    }
+    if (!this.code && word === 'start' && rest.trim() === this.s.key('house') && (!group || group === m.chat.id)) return this.moveIn(m.chat.id);
     if (m.chat.id !== group) return;
+    if (m.chat.title) this.s.set('title', String(m.chat.title).slice(0, 60));
     if (word) return;
-    const answered = m.reply_to_message?.from?.username === this.bot, tag = `@${this.bot}`.toLowerCase();
-    if (!m.text || !(answered || m.text.toLowerCase().includes(tag))) return;
-    const today = `said:${this.today()}`, said = this.s.get(today) ?? 0;
-    const who = this.s.person(m.from.id)?.name;
-    if (said >= ANSWERS || !who) return;
-    this.s.set(today, said + 1);
-    void this.t.typing(group);
-    const theirs = m.text.slice(0, 500), mine = answered ? (m.reply_to_message.text ?? '').slice(0, 300) : '';
-    const a = await this.brain.ask(this.c.talker, GROUP, [
-      `In the group: ${this.s.people().map((p) => p.name).join(', ')}.`,
-      this.going(),
-      this.talk.length ? `Just now:\n${this.talk.join('\n')}` : '',
-      mine ? `${who} is answering this, which you said: ${JSON.stringify(mine)}` : `${who} is talking to you.`,
-      `${who} says: ${JSON.stringify(theirs)}`].filter(Boolean).join('\n\n'), { most: 700, tries: 2, wait: 25_000 }).catch((e) => { this.log(`group: ${e.message}`); return null; });
-    const line = spoken(a?.trim().replace(/^nog:\s*/i, '').replace(/([^.,?!])\s*\n\s*/g, '$1. '), null);
-    if (!line) return;
-    this.talk = [...this.talk, `${who}: ${theirs}`, `Nog: ${line}`].slice(-EARLIER);
-    await this.t.say(group, line, null, m.message_id);
+    return this.ears.hear(m);
   }
 
-  /** What Nog may know while he chats: only things the whole group has heard. Never whose phone is out, or what is still a secret. */
-  going() {
-    const last = this.s.one("select * from day where state = 'over' order by id desc limit 1"), owner = last?.owner && this.s.byId(last.owner);
-    const known = this.s.all("select s.text, a.name about, t.name teller from secret s join person a on a.id = s.about join person t on t.id = s.teller join day d on d.id = s.day where d.state = 'over' and a.gone = 0 order by s.id desc limit 10");
-    const got = last ? this.s.all('select p.name from guess g join person p on p.id = g.person where g.day = ? and g.who = ? and p.gone = 0', last.id, last.answer).map((p) => p.name) : [];
-    return [
-      this.s.open() ? 'The game now: a phone is out, and people are guessing whose it is.' : last ? 'The game now: nothing to guess. The last phone has gone back. The next one comes in the morning.' : 'The game now: it has not started. You are waiting for people to whisper to you in private.',
-      last && !owner?.gone ? `The last phone was ${last.answer}'s. ${got.length ? `${and(got)} got it right.` : 'Nobody got it right.'}` : '',
-      known.length ? `What everybody already knows:\n${known.map((k) => `- About ${k.about}: ${k.text}${k.teller ? ` (${k.teller} told)` : ''}`).join('\n')}` : '',
-    ].filter(Boolean).join('\n\n');
+  async moveIn(chat) {
+    this.s.set('group', chat);
+    await this.t.say(chat, [
+      'Hello. I am Nog. I live here now.',
+      'Every night you each tell me, in private, one funny thing that somebody else in here does. In the morning I find a phone, and you guess whose it is. In the evening I say whose it was. And who told me.',
+      `I need ${number(NEED)} of you. Tap to come in.`].join('\n\n'), [[['Come in', this.link('in')]]]);
+    if (this.s.get('listen') === undefined) await this.ears.ask();
+  }
+
+  /** Somebody changed what he may do in the group. */
+  async promoted(m) {
+    if (m.new_chat_member?.status !== 'administrator' || m.old_chat_member?.status === 'administrator') return;
+    if (this.ears.on) await this.t.say(this.s.get('group'), 'Now I can hear you. All of you. It is loud in here.');
   }
 
   // ---- in private ----------------------------------------------------------------------------------------------
 
   async privately(m) {
     const me = this.s.person(m.from.id), chat = m.chat.id;
-    const text = (m.text ?? '').trim();
+    let text = (m.text ?? '').trim();
     const [, word, rest = ''] = /^\/(\w+)\s*(.*)$/s.exec(text) ?? [];
 
     if (word === 'stop' || word === 'forget') { if (me) this.leave(me); return this.t.say(chat, 'Done. I have forgotten you and everything you told me. If you miss me, the door is in the group.'); }
     if (!me) {
       if (!this.s.get('group')) return this.t.say(chat, 'I am Nog. I play a game with one family, in their group chat. I have not moved in yet.');
-      if (!(await this.t.inGroup(this.s.get('group'), m.from.id))) return this.t.say(chat, 'I am Nog. I play a game with one family, and I only talk to people in their group. You can try the game on my page, and get a Nog for your own family.', [[['Play a day with me', this.c.base]]]);
+      if (!(await this.t.inGroup(this.s.get('group'), m.from.id))) return this.c.houses
+        ? this.t.say(chat, 'I am Nog. I live in group chats, and I find lost phones. I only talk to people in my groups. Add me to yours, or try the game on my page.', [[['Add me to your group', `https://t.me/${this.bot}?startgroup=hello`]], [['Play a day with me', this.c.base]]])
+        : this.t.say(chat, 'I am Nog. I play a game with one family, and I only talk to people in their group. You can try the game on my page, and get a Nog for your own family.', [[['Play a day with me', this.c.base]]]);
       return this.welcome(m.from, chat);
     }
     if (me.step === 'name') {
@@ -135,7 +104,12 @@ export class Nog {
     if (word === 'start' && rest.startsWith('look')) return this.handOver(me, chat);
     if (word === 'secrets') return this.pocket(me, chat);
     if (word) return this.t.say(chat, `${any(['Evening', 'Hello again'])}, ${me.name}. Tell me something funny that somebody in there does, and I will keep it until it comes out.\n\n/secrets shows what you have told me.\n/stop makes me forget you.`);
-    if (!text) return this.t.say(chat, m.voice ? 'I am a cup. I have no ears. Write it down for me?' : 'I can only read words. Write it down for me?');
+    if (!text && m.voice) {
+      text = await this.media(m, () => this.ears.room('media', 25)).then((t) => t?.replace(/^\(voice note\) /, '')).catch((e) => { this.log(`voice: ${e.message}`); return null; }) ?? '';
+      if (!text) return this.t.say(chat, 'I could not make that one out. Write it down for me?');
+      await this.t.say(chat, `I heard: "${text.slice(0, 300)}"`);
+    }
+    if (!text) return this.t.say(chat, 'I can only take words from you in here. Write it down for me, or say it in a voice note.');
     if (text.length > 600) return this.t.say(chat, 'That is a whole novel. Give me the one line that matters.');
     return this.listen(me, chat, text);
   }
@@ -178,6 +152,8 @@ export class Nog {
     if (a.kind === 'leave') return this.t.say(chat, 'If you want out, send /stop and I forget everything about you.');
     if (a.kind === 'rename' && a.name) return this.called(me, chat, String(a.name), true);
     if (a.kind === 'undo') return this.pocket(me, chat);
+    if (a.kind === 'listen' || a.kind === 'deaf') { await this.ears.set(a.kind === 'listen', me.name); return this.t.say(chat, a.kind === 'listen' ? 'Done. I told the group, so that everybody knows.' : 'Done. I am not listening any more, and I told the group.'); }
+    if (a.kind === 'notes') return this.t.say(chat, this.ears.list());
     if (a.kind !== 'secret') return this.t.say(chat, spoken(a.reply, 'I am better at secrets than small talk. Got one?'));
     if (a.ok !== true || banned(text)) return this.t.say(chat, 'Not that one. I only carry things they would laugh at themselves. I have already forgotten it. Something smaller?');
     if (this.s.one('select count(*) n from secret where teller = ? and day is null', me.id).n >= POCKET) return this.t.say(chat, 'My pockets are full of yours already. Let me use a few first.');
@@ -195,9 +171,12 @@ export class Nog {
       others.forEach((p, i) => (i % 2 ? rows.at(-1) : (rows.push([]), rows.at(-1))).push([p.name, { data: `about:${id}:${p.id}` }]));
       return this.t.say(chat, whom ? `${reply}\n\n${whom} is not in yet, so I will hold on to it until they are. Unless you meant one of these.` : `${reply}\n\nWho is that about?`, [...rows, back]);
     }
-    await this.t.say(chat, `${reply}\n\n${this.after(me)}`, [back]);
+    await this.t.say(chat, `${reply}\n\n${this.after(me)}${this.where(me)}`, [back]);
     await this.ready();
   }
+
+  /** One more line for somebody who plays in two groups, so that a secret doesn't end up with the wrong people. */
+  where(me) { return this.crowded(me.tg) && this.s.get('title') ? `\n\nThis is for "${this.s.get('title')}". For your other group, tap my button in there first.` : ''; }
 
   after(me) {
     const n = this.s.one('select count(*) n from secret where teller = ? and day is null', me.id).n;
@@ -215,6 +194,8 @@ export class Nog {
     this.s.tx(() => {
       this.s.run('delete from secret where teller = ? or about = ?', me.id, me.id);
       this.s.run('delete from pass where person = ?', me.id);
+      this.s.run('delete from note where about = ?', me.id);
+      if (me.name) this.ears.talk = this.ears.talk.filter((l) => !l.startsWith(`${me.name}: `));
       this.s.run("update person set gone = 1, name = '', tg = ? where id = ?", -me.id, me.id);
     });
   }
@@ -248,26 +229,52 @@ export class Nog {
       return this.ready();
     }
     if (what === 'first') {
-      if (this.s.get('began')) return this.t.answer(q.id, 'I am already looking.');
-      this.s.set('began', Date.now());
-      await this.t.answer(q.id);
-      await this.t.edit(chat, msg, 'Right. Give me two minutes. I am looking under the sofa.').catch(() => {});
-      this.later('first phone', async () => {
-        try { await this.prepare({ first: true }); await this.morning(); } catch (e) { this.s.run("delete from kv where k = 'began'"); await this.t.say(chat, 'I looked everywhere. No phone yet. I will try again in a bit.', [[['Look again', { data: 'first' }]]]).catch(() => {}); throw e; }
-      });
-      return;
+      let said = null;
+      await this.findFirst(async (x) => { said = x; }, () => this.t.edit(chat, msg, LOOKING).catch(() => {}));
+      return this.t.answer(q.id, said ?? undefined);
     }
     if (what === 'back') {
       const day = this.s.open();
       if (!day || day.id !== Number(a) || !day.first) return this.t.answer(q.id, 'That one has gone back already.');
-      const guesses = await this.home(day).guesses(day.sprite).catch(() => null);
-      const missing = this.players(day).filter((p) => !guesses?.[p.seat]).map((p) => this.s.byId(p.person).name).filter(Boolean);
-      if (guesses && missing.length) return this.t.answer(q.id, `Not yet. Still waiting for ${and(missing)}.`);
-      await this.t.answer(q.id);
-      this.later('evening', async () => { if (this.s.open()?.id === day.id) await this.evening(); });
-      return;
+      let said = null;
+      await this.giveBack(async (x) => { said = x; });
+      return this.t.answer(q.id, said ?? undefined);
     }
     return this.t.answer(q.id);
+  }
+
+  /** The first phone doesn't wait for a morning. Asked for with a button, or in words. */
+  async findFirst(say, looking = () => say(LOOKING)) {
+    if (this.s.open()) return say('There is one out already. Look inside.');
+    if (this.s.get('began')) return say(this.s.one("select 1 from day where state = 'over'") ? 'One a day. The next one comes in the morning.' : 'I am already looking.');
+    const people = this.s.people().length;
+    if (people < NEED) return say(`I need ${number(NEED)} of you before there is a game. ${people ? `So far there ${people === 1 ? 'is' : 'are'} ${number(people)}.` : 'Nobody has come in yet.'}`);
+    if (!this.choose()) return say('Nobody has told me anything yet. Whisper to me in private first.');
+    this.s.set('began', Date.now());
+    await looking();
+    this.later('first phone', async () => {
+      try { await this.prepare({ first: true }); await this.morning(); } catch (e) { this.s.run("delete from kv where k = 'began'"); await this.t.say(this.s.get('group'), 'I looked everywhere. No phone yet. I will try again in a bit.', [[['Look again', { data: 'first' }]]]).catch(() => {}); throw e; }
+    });
+  }
+
+  /** The first phone goes back as soon as everybody has guessed. The others wait for the evening. */
+  async giveBack(say) {
+    const day = this.s.open();
+    if (!day) return say('There is no phone out just now.');
+    if (!day.first) return say(`I give it back at ${this.c.evening}. Until then I am saying nothing.`);
+    const guesses = await this.home(day).guesses(day.sprite).catch(() => null);
+    const missing = this.players(day).filter((p) => !guesses?.[p.seat]).map((p) => this.s.byId(p.person).name).filter(Boolean);
+    if (guesses && missing.length) return say(`Not yet. Still waiting for ${and(missing)}.`);
+    this.later('evening', async () => { if (this.s.open()?.id === day.id) await this.evening(); });
+  }
+
+  /** A voice note as words, or a picture as one line about it. Null when there is nothing, or he can't open it. */
+  async media(m, room) {
+    const v = m.voice, p = m.photo?.filter((x) => Math.max(x.width, x.height) <= 1300).at(-1) ?? m.photo?.[0];
+    if (!(v || p) || !this.t.files || !this.brain.hear || (v && v.duration > 90) || !room()) return null;
+    const bytes = await this.t.file((v ?? p).file_id);
+    const said = v ? await this.brain.hear(this.c.hearer, bytes) : await this.brain.look(this.c.listener, bytes);
+    return said ? `(${v ? 'voice note' : 'picture'}) ${said}` : null;
   }
 
   /** Work that takes longer than Telegram likes to wait for an answer. The Sprite is held awake for it. */
@@ -285,7 +292,11 @@ export class Nog {
 
   // ---- the day -------------------------------------------------------------------------------------------------
 
-  today(at = Date.now()) { return new Intl.DateTimeFormat('en-CA', { timeZone: this.c.zone }).format(at); }
+  /** This group's own clock. It comes from the phones people guess on. Until then it is the clock of whoever set Nog up. */
+  get zone() { return this.s.get('zone') ?? this.c.zone; }
+  today(at = Date.now()) { return new Intl.DateTimeFormat('en-CA', { timeZone: this.zone }).format(at); }
+  minutes(at = Date.now()) { const [h, m] = new Intl.DateTimeFormat('en-GB', { timeZone: this.zone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(at).split(':').map(Number); return h * 60 + m; }
+  hour(at) { return Math.floor(this.minutes(at) / 60); }
 
   /** On the first day nobody has to wait for tomorrow. */
   async ready() {
@@ -302,7 +313,13 @@ export class Nog {
     const last = this.s.one("select owner from day where owner is not null order by id desc limit 1")?.owner;
     const rank = (p) => { const mine = waiting.filter((w) => w.about === p.id); return Math.min(mine.length, 3) + new Set(mine.map((w) => w.teller)).size - (p.id === last ? 4 : 0); };
     const [first] = mix(people.filter((p) => waiting.some((w) => w.about === p.id))).sort((a, b) => rank(b) - rank(a));
-    if (!first || people.length < NEED) return null;
+    if (people.length < NEED) return null;
+    if (!first) {
+      // Nobody whispered. If he has been listening, he may know enough himself.
+      const notes = this.s.all('select id, about, text from note where day is null order by id');
+      const [known] = mix(people).filter((p) => p.id !== last && notes.filter((n) => n.about === p.id).length >= 2).sort((a, b) => notes.filter((n) => n.about === b.id).length - notes.filter((n) => n.about === a.id).length);
+      return known ? { owner: known, secrets: notes.filter((n) => n.about === known.id).slice(-3), heard: true } : null;
+    }
     return { owner: first, secrets: waiting.filter((w) => w.about === first.id).slice(-4) };
   }
 
@@ -311,9 +328,10 @@ export class Nog {
     if (this.s.one("select id from day where state = 'ready'") || this.s.people().length < 1) return;
     const people = this.s.people(), pick = odd ? null : this.choose();
     let phone = null, owner = null, secrets = [], names, answer, oddity = null;
+    const noticed = this.s.all('select n.text, n.about id, p.name about from note n join person p on p.id = n.about where p.gone = 0 order by n.id desc');
     if (pick) {
-      const facts = Object.fromEntries(people.map((p) => [p.name, this.s.all('select text from secret where about = ? order by id desc limit 6', p.id).map((x) => x.text)]));
-      const known = this.s.all('select s.text, p.name about from secret s join person p on p.id = s.about join day d on d.id = s.day where d.state = ? and p.gone = 0 order by s.id desc limit 8', 'over');
+      const facts = Object.fromEntries(people.map((p) => [p.name, this.s.all('select text from secret where about = ? order by id desc limit 6', p.id).map((x) => x.text).concat(noticed.filter((n) => n.id === p.id).map((n) => n.text))]));
+      const known = this.s.all('select s.text, p.name about from secret s join person p on p.id = s.about join day d on d.id = s.day where d.state = ? and p.gone = 0 order by s.id desc limit 8', 'over').concat(noticed.filter((n) => n.id !== pick.owner.id || !pick.heard).slice(0, 8).map(({ text, about }) => ({ text, about })));
       const before = this.s.all("select phone from day where state = 'over' order by id desc limit 6").flatMap((d) => JSON.parse(d.phone).kept ?? []);
       try {
         phone = await write(this.brain, this.c.writer, { family: people.map((p) => p.name), owner: pick.owner.name, secrets: pick.secrets.map((x) => x.text), known, before, facts }, (l) => this.log(`writer: ${l}`));
@@ -339,7 +357,7 @@ export class Nog {
       const id = Number(this.s.run('insert into day (state, owner, strange, phone, names, answer, sprite, url, at, first) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
         'ready', owner, oddity, JSON.stringify({ kept: keepsakes(phone) }), JSON.stringify(names), answer, at.name, at.url, Date.now(), first ? 1 : 0).lastInsertRowid);
       for (const p of passes) this.s.run('insert into pass values (?, ?, ?, ?)', p.token, id, p.person, p.seat);
-      for (const x of secrets) this.s.run('update secret set day = ? where id = ?', id, x.id);
+      for (const x of secrets) this.s.run(`update ${pick.heard ? 'note' : 'secret'} set day = ? where id = ?`, id, x.id);
     });
   }
 
@@ -349,7 +367,7 @@ export class Nog {
   /** When the next reveal is, so that the phone can show it as its battery. */
   nextEvening(now = Date.now()) {
     const [h, m] = this.c.evening.split(':').map(Number);
-    const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: this.c.zone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(now).map((p) => [p.type, Number(p.value)]));
+    const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: this.zone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(now).map((p) => [p.type, Number(p.value)]));
     const left = ((h * 60 + m - parts.hour * 60 - parts.minute) % 1440 + 1440) % 1440 || 1440;
     return Math.floor(now / 60_000) * 60_000 + left * 60_000;
   }
@@ -373,7 +391,7 @@ export class Nog {
   }
 
   async dm(tg, text, buttons) {
-    try { await this.t.say(tg, text, buttons); return true; } catch (e) { if (e.lost) this.leave(this.s.person(tg)); else this.log(e.message); return false; }
+    try { await this.t.say(tg, text, buttons); this.wrote(tg); return true; } catch (e) { if (e.lost) this.leave(this.s.person(tg)); else this.log(e.message); return false; }
   }
 
   /** In the afternoon. Says how it is going, without saying who said what. */
@@ -399,6 +417,8 @@ export class Nog {
       try { guesses = await this.home(day).guesses(day.sprite); } catch (e) { this.log(`guesses: ${e.message}`); }
       for (const p of this.players(day)) if (guesses[p.seat]) this.s.run('insert or ignore into guess values (?, ?, ?, ?)', day.id, p.person, guesses[p.seat].who, guesses[p.seat].told ?? null);
     }
+    const zones = Object.values(guesses).map((g) => g.zone).filter(valid), zone = zones.sort((a, b) => zones.filter((z) => z === b).length - zones.filter((z) => z === a).length)[0];
+    if (this.code && zone) this.s.set('zone', zone);
     const lines = this.reveal(day);
     for (let i = day.step; i < lines.length; i++) {
       if (i) { void this.t.typing(group); await pause(this.c.pause); }
@@ -433,6 +453,8 @@ export class Nog {
       if (caught.length) lines.push(`${and(caught.map((g) => g.name))} knew who had been talking.`);
       if (wrong.length) lines.push(`${wrong.map((g) => `${g.name} blamed ${g.told}`).join('. ')}. ${big(and([...new Set(wrong.map((g) => g.told))]))} said nothing this time.`);
     }
+    const heard = this.s.all('select text from note where day = ? order by id', day.id);
+    if (heard.length) { lines.push('Nobody had to tell me this time. I heard it in here myself.'); for (const h of heard) lines.push(`"${h.text}"`); }
     lines.push(day.strange ? 'I have thrown it in the river. Tell me something tonight, and tomorrow it will be one of yours.' : `I have wiped the phone and thrown it in the river. ${right}, if you want revenge, you know where I am.`);
     return lines;
   }
@@ -469,9 +491,32 @@ export class Nog {
     this.s.set('drop', left);
   }
 
+  /** What this group's clock says it is time for. Late is fine, up to three hours. */
+  async due(now = Date.now()) {
+    if (!this.s.get('group')) return;
+    const at = this.minutes(now), hour = Math.floor(at / 60);
+    if (this.s.get('listen') === undefined && !this.s.get('asking') && hour >= 9 && hour < 22) await this.ears.ask();
+    if (this.s.people().length < NEED) return;
+    for (const [job, time] of [['night', '4:40'], ['morning', '7:30'], ['nudge', '13:10'], ['evening', this.c.evening]]) {
+      const [h, m] = time.split(':').map(Number), late = at - h * 60 - m;
+      if (late >= 0 && late < 180) await this.ring(job);
+    }
+  }
+
+  /** He was taken out of the group. Everything he knew about these people goes. */
+  async forgetAll() {
+    for (const d of this.s.all("select * from day where state <> 'over'")) await this.home(d).drop(d.sprite).catch((e) => this.log(`drop: ${e.message}`));
+    this.ears.talk = [];
+    this.s.tx(() => {
+      for (const t of ['secret', 'note', 'guess', 'pass', 'day', 'person']) this.s.run(`delete from ${t}`);
+      for (const k of ['group', 'title', 'listen', 'asking', 'began', 'offered', 'zone', 'painted', 'chimed']) this.s.run('delete from kv where k = ?', k);
+      this.s.run("delete from kv where k like 'rang:%'");
+    });
+  }
+
   /** The alarm clock calls this. Each thing happens once a day, however often it rings. */
   async ring(what, { again = false } = {}) {
-    const jobs = { night: () => this.prepare({ odd: this.weekday() === 6 }), morning: () => this.morning(), nudge: () => this.nudge(), evening: async () => { await this.evening(); await this.whisper(); await this.sweep(); } };
+    const jobs = { night: () => this.prepare({ odd: this.weekday() === 6 }), morning: () => this.morning(), nudge: () => this.nudge(), evening: async () => { if (this.ears.on && this.ears.fresh >= 3) { this.ears.fresh = 0; await this.ears.mull(false).catch((e) => this.log(`mull: ${e.message}`)); } await this.evening(); await this.whisper(); await this.sweep(); } };
     if (!jobs[what]) throw new Error(`no such job: ${what}`);
     const mark = `rang:${what}`;
     if (!again && this.s.get(mark) === this.today()) return 'already';
@@ -482,6 +527,5 @@ export class Nog {
   weekday() { return new Date(`${this.today()}T12:00:00Z`).getUTCDay(); }
 }
 
-const nameOf = (v) => { const s = String(v ?? '').replace(/[\uFE00-\uFE0F\u200B-\u200F\u2060\u20E3\u3164\uFFA0]|[^\p{L}\p{M}\p{N} '.-]/gu, '').replace(/\s+/g, ' ').trim(); return s && s.length <= 20 ? s : ''; };
 /** A few lines of each phone, so that the next one doesn't repeat them. The rest is not kept. */
 const keepsakes = (p) => [p.searches.at(-1), p.alarms.at(-1)?.label, ...p.photos.map((f) => f.caption), p.messages.with].filter(Boolean);
