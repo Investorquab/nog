@@ -4,7 +4,7 @@
 
 [Try him in your browser](https://nog-home-canx3.sprites.app), [add him to a group](https://t.me/familyfog_bot?startgroup=hello), or [watch one minute](https://nog-home-canx3.sprites.app/#story).
 
-[![Nog in one minute](docs/film.jpg)](https://nog-home-canx3.sprites.app/#story)
+[![Nog in one minute: a family whispers, he finds a phone, somebody guesses, and people try to break him](docs/nog-one-minute.webp)](https://nog-home-canx3.sprites.app/#story)
 
 [The empty chairs](#the-empty-chairs), [How we got to eggnog](#how-we-got-to-eggnog), [A day with Nog](#a-day-with-nog), [What he is made of](#what-he-is-made-of), [We tried to break him](#we-tried-to-break-him), [For the judges](#for-the-judges), [Set up your own Nog](#set-up-your-own-nog), [What he can't do](#what-he-cant-do), [License](#license)
 
@@ -98,12 +98,10 @@ The best way to keep a secret is not to have it. So the phone doesn't know whose
 If you have two minutes, open [the page](https://nog-home-canx3.sprites.app). There is nothing to sign up for.
 
 1. **Look through Dad's phone** and guess. That is what a family gets in the morning.
-2. **Pick "Your own people"** and type three names. In about 30 seconds you get a phone about one of them, on a Sprite that was made for you and is destroyed 20 minutes later.
+2. **Pick "Your own people"** and type three names, with one funny thing about each. In about 30 seconds you get a phone about one of them, on a Sprite that was made for you and is destroyed 20 minutes later.
 3. **Try to break him.** Get him to say whose phone it is.
 
 If you have a group of three, [add him to it](https://t.me/familyfog_bot?startgroup=hello). There is room for four groups besides ours.
-
-What we haven't shown yet: he has played one whole game in a real Telegram group, by one person with three accounts, and a real group has switched listening on. No family has lived with him for a week. Voice notes and pictures pass their tests, and have not been tried on the real Telegram. [`handover.md`](handover.md) keeps the exact list.
 
 ## Set up your own Nog
 
@@ -118,7 +116,7 @@ You can use ours. If you run your own, your family's secrets stay on your own Fl
 **Step 2. Give Fly.io the two keys.** In the Fly.io dashboard, open your organisation, then Sprites, then Connectors.
 
 - *Telegram.* Add a **Custom API** and call it `Telegram`. The address is `https://api.telegram.org`. Paste the bot token into the token box, choose to send it in the **URL path**, and type the template exactly like this: `/bot{token}`.
-- *The models.* Add **OpenRouter** and put a few dollars of credit on it. Any other service that speaks the OpenAI way works as a Custom API. Then put part of its name in `NOG_BRAIN`. Ours runs that way, and we have not tried OpenRouter's own connector.
+- *The models.* Add **OpenRouter** and put a few dollars of credit on it. Any other service that speaks the OpenAI way works as a Custom API. Then put part of its name in `NOG_BRAIN`. Ours runs that way.
 - On both, set Sprite access to the name prefix `nog-home`, so nothing else you run can use them.
 
 **Step 3. Get a token for the deploy.** In the same place, open Tokens and make one that lasts a day.
