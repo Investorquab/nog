@@ -1,43 +1,87 @@
-html{scroll-padding-top:16px}
-.top,main{max-width:1020px;margin:0 auto;padding:18px 14px 0}
-main{padding-bottom:56px}
-.top{display:grid;gap:22px}
-.top h1{font-size:clamp(35px,8.6vw,66px);margin-bottom:14px}
-.top>div{background:#fff;border-radius:4px;padding:18px 18px 20px;box-shadow:0 2px 0 #0002,0 10px 24px #5a000a40;align-self:start}
-.lead{font-size:clamp(17px,2vw,19px);max-width:34em}
-.go{display:grid;gap:10px;margin:0;grid-template-columns:1fr 1fr}.go .big{margin:0}
-.big{display:grid;place-items:center}
-.big.pale{background:#fff;color:var(--ink);border:2px solid var(--ink)}.big.pale:hover{background:var(--foam)}
-section{margin-top:44px}section section,.two .paper{margin-top:0}
-.two{display:grid;gap:22px;align-items:start}
-h3{font:400 27px/1.05 "Gochi Hand","Comic Sans MS",cursive;margin:0 0 10px}
+html{scroll-padding-top:20px;-webkit-text-size-adjust:100%}
+body{background:#fff}
+.wide{max-width:1088px;margin:0 auto;padding:0 20px}
+main{max-width:none;padding:0;margin:0}
+
+/* The tablecloth is for the top and the bottom. What is on the table lies on plain ground. */
+.cloth{position:relative;color:#fff;background-color:#c41e2b;background-image:linear-gradient(#6b000c47 50%,#0000 0),linear-gradient(90deg,#6b000c47 50%,#0000 0);background-size:64px 64px}
+header.cloth{padding-bottom:44px}
+header.cloth::after{content:"";position:absolute;left:0;right:0;top:100%;height:18px;background:radial-gradient(circle at 50% 0,#a81522 17px,#0000 17.7px) 50% 0/36px 18px repeat-x}
+.bar{display:flex;align-items:center;gap:4px 22px;padding:14px 0}
+.bar a{color:#fff;font-weight:800;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}.bar a:hover{text-decoration:underline;text-underline-offset:4px}
+.bar .name{font:400 32px/1 "Gochi Hand","Comic Sans MS",cursive;gap:10px;margin-right:auto}.name span{background:var(--foam);border-radius:50%;width:44px;height:44px;display:grid;place-items:center}.name svg{width:27px}
+.cloth :focus-visible{outline-color:#fff}
+
+/* Every part is the same: words on the left, a phone on the right, always in the same place. */
+.pair{display:grid;gap:26px}
+.dev{width:100%;max-width:380px;margin:0 auto}
+.phone{box-shadow:0 18px 34px #2b00054d}
+.glass{height:min(600px,calc(100svh - 60px));min-height:480px}
+section{padding:64px 0}main section:first-child{padding-top:76px}
+.foam{background:var(--foam)}
+h1{font-size:clamp(39px,5.6vw,64px);margin-bottom:16px}
+h2{font-size:clamp(38px,4.6vw,50px);margin-bottom:12px}
+h3{font:400 30px/1.05 "Gochi Hand","Comic Sans MS",cursive;margin:0 0 12px}
+.lead{font-size:clamp(17px,1.7vw,20px)}
+.words>p,.under>p{max-width:32em}
 .small{font-size:15px;color:var(--mute);margin:12px 0 0}
-.show{margin:0;background:#17151a;border-radius:30px;padding:10px;box-shadow:0 16px 30px #5a000a66;display:flex;flex-direction:column}
-.show figcaption{color:#fff;padding:8px 16px 10px;display:grid;line-height:1.25}.show figcaption b{font-size:18px}.show figcaption span{font-size:14px}
-.show ol{list-style:none;margin:0;padding:14px;background:#dcebd8;border-radius:20px;height:430px;overflow:auto}
-.show .b,.chat .b{background:#fff;overflow-wrap:anywhere}.show .b small,.chat .b small{display:block;font-weight:800;font-size:14px;color:var(--green)}
-.show .b.n,.chat .b.n{background:var(--foam)}.show .b.n small,.chat .b.n small{color:#a5121e}
-.show .t{margin:12px auto;background:#17151acc;color:#fff;width:fit-content;border-radius:12px;padding:3px 12px}.show .t:first-child{margin-top:0}
-.show .plain{color:#fff}
-.peek{background:#2f6f8f;border-radius:14px;padding:10px 10px 4px;margin:8px 0 2px;border:4px solid #17151a;font-size:15px}.peek .b.me{background:var(--green)}
-.chat{max-height:430px;overflow:auto;margin-bottom:14px}.chat .b{background:var(--sky)}
-.chat details{margin:0 0 12px;font-size:15px}.chat summary{cursor:pointer;min-height:32px;color:var(--blue);font-weight:700}.chat pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.45 "Nunito Sans",sans-serif;background:#f4f1ec;padding:12px;border-radius:8px;margin:4px 0 0}
-fieldset{border:0;padding:0;margin:0 0 16px;display:grid;gap:4px 10px;grid-template-columns:1fr}
-legend{font:400 24px/1.1 "Gochi Hand",cursive;padding:0;margin-bottom:4px}label{font-weight:700;font-size:15px}
-input,textarea{display:block;width:100%;border:2px solid var(--ink);border-radius:10px;padding:10px 12px;min-height:48px;background:#fff;font-size:17px}
-textarea{resize:vertical;min-height:76px;margin-top:4px}
-::placeholder{color:#6a625b;opacity:1}
-.pick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
-.pick button{border:2px solid var(--ink);background:#fff;border-radius:10px;min-height:48px;font:400 22px/1 "Gochi Hand",cursive;padding:4px 14px}
-.pick button:hover{background:var(--foam)}.pick .own{background:var(--foam)}.pick button[aria-pressed=true]{background:var(--ink);color:#fff}
-.tried{margin:0 0 18px}.tried dt{font-weight:800}.tried dd{margin:0 0 11px}
-.how{margin:0 0 6px;padding-left:24px}.how li{margin-bottom:6px}
+.big{display:grid;place-items:center}
+.go{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0 0;max-width:460px}.go .big{margin:0}
+.big.pale{background:#fff;color:var(--ink);border:2px solid var(--ink)}.big.pale:hover{background:var(--foam)}
+.go .big{background:#fff;color:var(--ink)}.go .big:hover{background:var(--foam)}.go .big.pale{background:#0000;color:#fff;border-color:#fff}.go .big.pale:hover{background:#fff3}
 a.plain{display:inline-flex;align-items:center}
+
+/* A chat, in the same phone as everything else */
+.tele{background:#dcebd8;color:var(--ink)}
+.who-is{display:flex;gap:11px;align-items:center;background:#fff;padding:13px 16px 11px;line-height:1.25;font-size:14px;color:var(--mute);border-bottom:1px solid #0000001a}
+.who-is p{margin:0}.who-is b{display:block;font-size:17px;color:var(--ink)}
+.who-is i{width:42px;height:42px;border-radius:50%;background:#0f6b3c;color:#fff;font:800 19px/42px "Nunito Sans",sans-serif;text-align:center;flex:none}.who-is .cup{background:var(--foam);display:grid;place-items:center;border:1px solid #0002}.cup svg{width:25px}
+.talk{list-style:none;margin:0;padding:14px 12px;flex:1;overflow:auto}
+.talk .b{background:#fff;overflow-wrap:anywhere;max-width:86%}.talk .b.n{background:var(--foam)}.talk .b.me{background:var(--green)}
+.talk small{display:block;font-weight:800;font-size:14px;color:var(--green)}.talk .n small{color:#a5121e}
+.talk .t{margin:14px auto;background:#17151acc;color:#fff;width:fit-content;border-radius:12px;padding:3px 12px}.talk .t:first-child{margin-top:0}
+.peek{background:#2f6f8f;border-radius:14px;padding:10px 10px 4px;margin:8px 0 3px;border:4px solid #17151a;font-size:15px}
+.tele>.plain{background:#fff;width:100%;min-height:52px;border-top:1px solid #0000001a}.tele :focus-visible{outline-color:var(--blue);outline-offset:-3px}
+#fish{display:flex;background:#fff;border-top:1px solid #0000001a}
+#fish input{flex:1;border:0;border-radius:0;min-height:56px;padding:8px 4px 8px 16px}#fish button{border:0;background:none;color:var(--blue);font-weight:800;padding:0 18px}#fish button:disabled{color:var(--mute)}
+.off{background:#26232b;display:grid;align-content:center;padding:22px}.off .nog{margin:0;display:grid;justify-items:center;gap:20px}.off .say{border-radius:16px;text-align:center}.off .nog svg{width:120px}
+
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.pick button{border:2px solid var(--ink);background:#fff;border-radius:10px;min-height:46px;font-weight:700;font-size:16px;line-height:1.25;padding:6px 14px;text-align:left}
+.pick button:hover{background:var(--foam)}.foam .pick button:hover{background:#ffe9a3}.pick button[aria-pressed=true]{background:var(--ink);color:#fff}
+.pick .own{border-color:var(--green);color:var(--green)}.pick .own[aria-pressed=true]{background:var(--green)}
+.told{background:var(--foam);border-radius:4px 14px 14px 14px;padding:9px 14px;margin:0 0 8px;width:fit-content}
+#guess .big{margin-top:18px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.45 "Nunito Sans",sans-serif;background:#fff;border-left:4px solid var(--red);padding:14px 16px;margin:0;max-height:300px;overflow:auto}
+
+form>p{margin:22px 0 16px}
+fieldset{border:0;padding:0;margin:0 0 18px;display:grid;gap:4px 12px;grid-template-columns:1fr}
+legend{font:400 25px/1.1 "Gochi Hand",cursive;padding:0;margin-bottom:4px}label{font-weight:700;font-size:15px}
+input{display:block;width:100%;border:2px solid var(--ink);border-radius:10px;padding:10px 12px;min-height:48px;background:#fff;font-size:17px}
+::placeholder{color:#6a625b;opacity:1}
 .jobs{list-style:none;padding:0;margin:14px 0 0}.jobs li{padding:7px 0 7px 32px;position:relative;color:var(--mute)}
 .jobs li::before{content:"";position:absolute;left:3px;top:11px;width:16px;height:16px;border:2px solid var(--mute);border-radius:50%}
 .jobs .now{color:var(--ink);font-weight:800}.jobs .now::before{border-color:var(--red);border-right-color:#0000}
 .jobs .did{color:var(--ink)}.jobs .did::before{background:var(--green);border-color:var(--green)}
-.oops{margin:14px 0 0;font-weight:700}.where{margin:14px 0 0}
-@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}.jobs .now::before{animation:turn .9s linear infinite}@keyframes turn{to{transform:rotate(1turn)}}.show li{animation:pop .2s ease-out}@keyframes pop{from{transform:translateY(10px) scale(.97)}}}
-@media (min-width:560px){fieldset{grid-template-columns:140px 1fr}legend{grid-column:1/-1}fieldset label:nth-of-type(2){grid-column:2;grid-row:1}fieldset label:nth-of-type(1){grid-row:1}fieldset legend+label{grid-row:1}}
-@media (min-width:900px){.top{grid-template-columns:1.15fr 1fr;gap:34px;padding-top:34px;align-items:center}.top>div{padding:34px 32px;align-self:center}.two{grid-template-columns:1fr 1fr;gap:34px}#toy{max-width:440px;width:100%;justify-self:center}.show{max-width:440px;width:100%;justify-self:center}}
+.oops{margin:14px 0 0;font-weight:700}.where{margin:16px 0 0}
+
+.pair+.wide{margin-top:68px}
+.tried{display:grid;gap:0 32px;margin:0}.tried+h3{margin-top:34px}#audit{margin-top:6px}.under .nog svg{width:70px}.tried div{border-top:2px solid var(--ink);padding:12px 0 18px}.tried dt{font-weight:800;line-height:1.3;margin-bottom:4px}.tried dd{margin:0}
+.halves{display:grid;gap:52px}
+.how{margin:4px 0 0;padding-left:22px}.how li{margin-bottom:9px;padding-left:4px}.how li::marker{font-weight:800;color:var(--red)}
+.halves .big{max-width:none}
+footer.cloth{padding:26px 0;font-weight:700}footer p{margin:0}
+
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}.jobs .now::before{animation:turn .9s linear infinite}@keyframes turn{to{transform:rotate(1turn)}}#show li,.talk .b{animation:pop .2s ease-out}@keyframes pop{from{transform:translateY(10px) scale(.97)}}}
+@media (max-width:480px){.bar{gap:4px 15px}.bar a{font-size:15px}.bar .name{font-size:28px}.name span{width:38px;height:38px}}
+@media (min-width:560px){fieldset{grid-template-columns:150px 1fr}fieldset{margin-bottom:10px}legend,fieldset+fieldset label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}fieldset:first-child label:nth-of-type(2){grid-column:2;grid-row:1}.tried{grid-template-columns:1fr 1fr}}
+@media (min-width:900px){
+  .pair{grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:auto 1fr;gap:30px 84px}
+  .dev{grid-column:2;grid-row:1/span 2;align-self:start;margin:0}
+  section .dev{position:sticky;top:20px}
+  .under{grid-column:1}
+  header .words{grid-row:1/span 2;align-self:center}
+  section{padding:88px 0}main section:first-child{padding-top:104px}
+  .tried{grid-template-columns:repeat(3,1fr)}
+  .halves{grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr auto;gap:0 84px}.halves>div{display:grid;grid-row:span 4;grid-template-rows:subgrid;align-content:start}
+}

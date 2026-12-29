@@ -9,7 +9,7 @@ For whoever picks this up next. Kept up to date with what is true, not what is p
 | | |
 | --- | --- |
 | The whole day: whisper, write, find, guess, reveal, throw away | Built. Passes against stand-ins |
-| The public page | **Live on Fly.io.** Rebuilt on 29 December: a moving chat, six phones that are written already, your own people, and a Nog to trick. Played in Chrome at 375 and 1280 px |
+| The public page | **Live on Fly.io.** Rebuilt twice on 29 December. Every part is a strip with words on the left and a phone on the right: a moving chat, six phones that are written already, your own people, and a Nog to trick. Played in Chrome at 375 and 1366 px |
 | A visitor whispers and gets a real phone | **Works on Fly.io.** Four timed on 28 December: 29 to 43 seconds, with pictures. With the visitor's own people, on 29 December: 30 seconds |
 | `scripts/deploy.js` | Works. About 25 seconds to update him |
 | Telegram through a Fly.io connector | **Works on 28 December.** On 29 December one person played a whole first game with three accounts: moving in, whispers, phone, guesses, reveal |
@@ -18,7 +18,7 @@ For whoever picks this up next. Kept up to date with what is true, not what is p
 | Is it funny? | 12 of 12 phones that got an answer passed the checks on the first try. The owner reads them next |
 | Forking, filling and destroying a Sprite from inside another | Works. 2.9 seconds to copy, fill and open one |
 | Several groups with one bot | Built. Passes against stand-ins. No second group has been added on the real Telegram |
-| Listening, notes, joining in | Built. Ten ways of saying yes, no and other things were all understood by the real model. He stayed silent in a chat about a father in hospital. Not used by a real group yet |
+| Listening, notes, joining in | Built. Ten ways of saying yes, no and other things were all understood by the real model. He stayed silent in a chat about a father in hospital. On 29 December a real group switched listening on in plain words. Nobody has watched him for a whole day yet |
 | Voice notes and pictures | Built. The real models understood a recorded voice note and a picture. Fetching them from Telegram through a connector has **not** been tried: it needs a second connector |
 | The purse | Works on Fly.io. He writes down what each answer cost |
 | Played by real people | **One**, with three accounts |
