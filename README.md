@@ -2,9 +2,9 @@
 
 **He finds a lost phone in your family's Telegram group. You guess whose it is.**
 
-[Try him in your browser](https://nog-home-canx3.sprites.app), [add him to a group](https://t.me/familyfog_bot?startgroup=hello), or [watch one minute](https://nog-home-canx3.sprites.app/#story).
+[Try him in your browser](https://nog-home-canx3.sprites.app), [add him to a group](https://t.me/familyfog_bot?startgroup=hello), or [watch the film with sound](https://nog-home-canx3.sprites.app/#story).
 
-[![Nog in one minute: a family whispers, he finds a phone, somebody guesses, and people try to break him](docs/nog-one-minute.webp)](https://nog-home-canx3.sprites.app/#story)
+[![Nog in a minute and a half: a family whispers, he finds a phone with a voicemail on it, somebody guesses, one page stays, and people try to break him](docs/nog.webp)](https://nog-home-canx3.sprites.app/#story)
 
 [The empty chairs](#the-empty-chairs), [How we got to eggnog](#how-we-got-to-eggnog), [A day with Nog](#a-day-with-nog), [What he is made of](#what-he-is-made-of), [We tried to break him](#we-tried-to-break-him), [For the judges](#for-the-judges), [Set up your own Nog](#set-up-your-own-nog), [What he can't do](#what-he-cant-do), [License](#license)
 

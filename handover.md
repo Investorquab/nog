@@ -9,7 +9,7 @@ For whoever picks this up next. Kept up to date with what is true, not what is p
 | | |
 | --- | --- |
 | The whole day: whisper, write, find, guess, reveal, throw away | Built. Passes against stand-ins |
-| The film | One minute, no sound. Recorded on the live page on 29 December, with a real phone. The waiting is cut out, and the film says how long it was. The README plays a smaller copy, `docs/nog-one-minute.webp`. The part with the deploy is typed out again from a real run |
+| The film | 94 seconds, with sound and every spoken word written out. The second half was recorded on the live page on 31 December, with a phone that was written while the camera ran. The waiting is cut out, the typing is sped up, and the film says how long the waiting was. The first half is the made-up family from the page. The README plays a smaller copy without sound, `docs/nog.webp` |
 | Voicemail, through Deepgram | **Works on Fly.io on 31 December.** A visitor's phone was written, drawn, recorded and on its own Sprite in 34 seconds. The same words are read out in the group in the morning. Passes against stand-ins, and has **not** been seen on the real Telegram yet |
 | The album, through Box | Making the folder, adding, changing and reading a file work on the real Box. A whole evening passes against stand-ins. **No real page has been made yet**: that needs a day with a phone about somebody in the family |
 | The public page | **Live on Fly.io.** Rebuilt twice on 29 December. Every part is a strip with words on the left and a phone on the right: a moving chat, six phones that are written already, your own people, and a Nog to trick. Played in Chrome at 375 and 1366 px |
@@ -28,7 +28,7 @@ For whoever picks this up next. Kept up to date with what is true, not what is p
 
 ## Next, in this order
 
-1. The bot's key was changed on 31 December, and Telegram says PASS. Next: a real voice note, a real voicemail in the group, and a real page in the album. Then a new film with sound.
+1. The bot's key was changed on 31 December, and Telegram says PASS. Next: a real voice note, a real voicemail in the group, and a real page in the album.
 2. Make the repository public, set `NOG_SOURCE` to its address and deploy again, so the page links to the guide and to `audit.md`.
 3. Post with the film, then send the form. The deadline is 2 January, 07:59 UTC.
 
