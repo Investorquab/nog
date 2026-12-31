@@ -29,6 +29,8 @@ export class Nog {
     Object.assign(this, { s: store, t: telegram, brain, voice, album, sprites, shelf, c: config, code, log, awake });
     this.line = Promise.resolve();
     this.ears = new Ears(this);
+    // Names from before he took the invisible parts of an emoji out.
+    for (const p of this.s.people()) { const n = nameOf(p.name); if (n && n !== p.name) this.s.run('update person set name = ? where id = ?', n, p.id); }
     // Set by the street: does this person live in more than one group, and remember that he wrote to them last.
     this.crowded = () => false; this.wrote = () => {};
   }

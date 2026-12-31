@@ -150,3 +150,13 @@ test('a page is safe to draw whatever people type, and has words when it can\'t 
   assert.equal(await draw({ ...p, title: '爸爸\'s phone' }), null);
   assert.match(write({ ...p, title: '爸爸\'s phone' }), /^爸爸's phone\nToday/);
 });
+
+test('a name with something invisible in it is still that name', async () => {
+  const w = await world(); await w.movedIn(); await w.secrets(); w.store.run("update person set name = 'Dad \uFE0F' where name = 'Dad'");
+  w.models.reader = () => ({ owner: 'Dad', kind: true, why: '' });
+  await w.nog.prepare();
+  assert.equal(w.store.one('select strange from day').strange, null, 'the careful reader was right, and is believed');
+  // The next time he starts, the name is clean.
+  const { Nog } = await import('../src/nog.js'); new Nog({ store: w.store, telegram: w.nog.t, brain: w.nog.brain, config: w.c });
+  assert.deepEqual(w.store.people().map((p) => p.name), ['Mum', 'Dad', 'Kemi', 'Tobi']);
+});

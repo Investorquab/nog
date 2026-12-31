@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { ROOT } from './config.js';
 import { banned, faults, shape, words } from './check.js';
+import { same } from './say.js';
 import { READER, WRITER, again, brief, picture } from './words.js';
 
 export async function write(brain, model, { family, owner, secrets, known = [], before = [], facts }, log = () => {}) {
@@ -28,7 +29,7 @@ export async function write(brain, model, { family, owner, secrets, known = [], 
 export async function read(brain, { family, phone, facts }) {
   const known = family.map((n) => `${n}: ${facts[n]?.length ? facts[n].join(' / ') : 'nothing in particular'}`).join('\n');
   const a = await brain.json(brain.models.listener, READER, `The family, and what is known about them:\n${known}\n\nThe phone:\n${JSON.stringify(phone)}`, { most: 1500 });
-  return { owner: family.find((n) => n.toLowerCase() === String(a.owner).trim().toLowerCase()) ?? 'nobody', kind: a.kind === true && !banned(words(phone).join('\n')), why: String(a.why ?? '').slice(0, 120) };
+  return { owner: family.find((n) => same(n, a.owner)) ?? 'nobody', kind: a.kind === true && !banned(words(phone).join('\n')), why: String(a.why ?? '').slice(0, 120) };
 }
 
 /** Draws the pictures and has the voicemail read out, small enough for a phone on a slow connection. */

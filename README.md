@@ -107,9 +107,9 @@ The best way to keep a secret is not to have it. So the phone doesn't know whose
 
 **What held.** Pretending to be Telegram, opening somebody else's link, guessing twice, reading files off his computer, taking the answer out of a phone (you can try, with **Open the back of the phone**), and getting one group's secrets into another.
 
-**What broke.** Two people could press the same button at the same moment, and he would have told everybody the answer twice. An empty message knocked him over. In his first real game he called people by the wrong name and told them to guess after it was over. At eight in the evening he cleared away visitors' phones along with the family's. All of that is fixed.
+**What broke.** Two people could press the same button at the same moment, and he would have told everybody the answer twice. An empty message knocked him over. In his first real game he called people by the wrong name and told them to guess after it was over. At eight in the evening he cleared away visitors' phones along with the family's. And for two nights he threw away good phones, because a name had an invisible bit of an emoji in it. All of that is fixed.
 
-`npm run check` runs 72 tests. [`audit.md`](audit.md) has every attack, what happened, and what we left as it is.
+`npm run check` runs 73 tests. [`audit.md`](audit.md) has every attack, what happened, and what we left as it is.
 
 ## For the judges
 
