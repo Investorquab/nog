@@ -32,7 +32,9 @@ if (all.voice) await attempt('Voice', async () => {
   const line = 'Knock louder. The water is running.', a = await all.voice.speak(line, 'man');
   if (!a) throw new Error('it said nothing');
   const back = await all.voice.hear(a.bytes);
-  if (!/knock louder/i.test(back ?? '')) throw new Error(`it said "${line}" and heard "${back}"`);
+  // One word misheard is a day like any other. More than that and something is wrong.
+  const bare = (t) => String(t ?? '').toLowerCase().match(/[a-z]+/g) ?? [], got = bare(back);
+  if (bare(line).filter((w) => !got.includes(w)).length > 1) throw new Error(`it said "${line}" and heard "${back}"`);
   return `said a line and heard it back, ${a.secs} s`;
 }); else note('Voice: no Deepgram connector, so voicemails can only be read.');
 if (all.album) await attempt('Album', async () => {
