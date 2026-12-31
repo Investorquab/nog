@@ -13,7 +13,7 @@ export function web({ nog, street, store, demo, shelf, config, log = console.log
       const at = place(req.url), judge = req.headers['x-judge'];
       if (req.method === 'GET') {
         if (at === '/') return file(res, WEB, 'index.html');
-        if (at === '/nog.mp4' && film(req, res)) return;
+        if (/^\/(nog\.mp4|said-[\w-]+\.mp3)$/.test(at) && play(req, res, at.slice(1))) return;
         if (at === '/healthz') return send(res, 200, { ok: true });
         if (at.startsWith('/p/')) {
           const p = street?.phone(at.slice(3));
@@ -49,11 +49,11 @@ export function web({ nog, street, store, demo, shelf, config, log = console.log
   };
 }
 
-/** The film. Phones ask for it in pieces, and some won't play it at all if they can't have them. */
-function film(req, res) {
-  const f = path.join(WEB, 'nog.mp4');
+/** The film, and the messages on the phones. Phones ask for them in pieces, and some won't play at all if they can't have them. */
+function play(req, res, name) {
+  const f = path.join(WEB, name);
   if (!existsSync(f)) return false;
-  const all = statSync(f).size, m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range ?? ''), head = { ...SAFE, 'content-type': 'video/mp4', 'accept-ranges': 'bytes', 'cache-control': 'public, max-age=3600' };
+  const all = statSync(f).size, m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range ?? ''), head = { ...SAFE, 'content-type': name.endsWith('.mp3') ? 'audio/mpeg' : 'video/mp4', 'accept-ranges': 'bytes', 'cache-control': 'public, max-age=3600' };
   let from = 0, to = all - 1;
   if (m && (m[1] || m[2])) {
     if (m[1]) { from = Number(m[1]); if (m[2]) to = Math.min(to, Number(m[2])); } else from = Math.max(0, all - Number(m[2]));

@@ -2,6 +2,8 @@
 import { build } from './main.js';
 import { hash } from '../phone/server.js';
 import { strange } from './nog.js';
+import { ABOUT } from './album.js';
+import { draw } from './page.js';
 
 const all = await build(undefined, { log: () => {} });
 const { c, nog, street, purse, brain, sprites, store } = all;
@@ -26,6 +28,20 @@ else {
   if (c.painter && drew) pass(`Pictures: ${c.painter} worked earlier today`);
   else if (c.painter) await attempt('Pictures', async () => { const b = await brain.draw('A red pot on a kitchen table. No writing.'); if (!b) throw new Error(`${c.painter} drew nothing. Phones will say what the picture shows instead.`); store.set('drew', new Date().toISOString().slice(0, 10)); return `${c.painter}, ${Math.round(b.length / 1024)} kB`; });
 }
+if (all.voice) await attempt('Voice', async () => {
+  const line = 'Knock louder. The water is running.', a = await all.voice.speak(line, 'man');
+  if (!a) throw new Error('it said nothing');
+  const back = await all.voice.hear(a.bytes);
+  if (!/knock louder/i.test(back ?? '')) throw new Error(`it said "${line}" and heard "${back}"`);
+  return `said a line and heard it back, ${a.secs} s`;
+}); else note('Voice: no Deepgram connector, so voicemails can only be read.');
+if (all.album) await attempt('Album', async () => {
+  const p = await draw({ title: 'Nog\'s phone', when: 'Today', with: 'Sister Grace', lines: [{ from: 'me', text: 'Five minutes' }], told: ['Kemi told me: "He is in the bathroom"'], guesses: 'Nobody guessed.' });
+  if (!p) throw new Error('it can\'t draw a page here, so pages will be plain words');
+  const id = await all.album.put('What this is.txt', ABOUT), back = (await all.album.read(id)).toString();
+  if (back !== ABOUT) throw new Error('what came back is not what went in');
+  return `drew a page, and wrote and read a file in Box. ${all.album.pages.length} pages so far`;
+}); else note('Album: no Box connector, so nothing is kept of a phone.');
 if (!sprites) fail('Phones: no empty phone to copy, so Nog keeps them at home.');
 else await attempt('Phones', async () => {
   const t = Date.now(), s = strange[0], at = await sprites.make({ phone: s.phone, names: s.names, seats: { [hash('doctor')]: 100 }, until: 0 }), made = Date.now() - t;

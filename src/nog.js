@@ -5,6 +5,7 @@ import path from 'node:path';
 import { ROOT } from './config.js';
 import { banned } from './check.js';
 import { develop, write } from './author.js';
+import * as page from './page.js';
 import { LISTENER } from './words.js';
 import { Ears } from './ears.js';
 import { and, big, nameOf, number, same, spoken } from './say.js';
@@ -24,8 +25,8 @@ export const strange = readdirSync(path.join(ROOT, 'strange')).filter((f) => f.e
   .map((f) => ({ id: f.slice(0, -5), ...JSON.parse(readFileSync(path.join(ROOT, 'strange', f), 'utf8')) }));
 
 export class Nog {
-  constructor({ store, telegram, brain, sprites, shelf, config, code = '', log = console.log, awake = async () => {} }) {
-    Object.assign(this, { s: store, t: telegram, brain, sprites, shelf, c: config, code, log, awake });
+  constructor({ store, telegram, brain, voice = null, album = null, sprites, shelf, config, code = '', log = console.log, awake = async () => {} }) {
+    Object.assign(this, { s: store, t: telegram, brain, voice, album, sprites, shelf, c: config, code, log, awake });
     this.line = Promise.resolve();
     this.ears = new Ears(this);
     // Set by the street: does this person live in more than one group, and remember that he wrote to them last.
@@ -89,7 +90,7 @@ export class Nog {
     let text = (m.text ?? '').trim();
     const [, word, rest = ''] = /^\/(\w+)\s*(.*)$/s.exec(text) ?? [];
 
-    if (word === 'stop' || word === 'forget') { if (me) this.leave(me); return this.t.say(chat, 'Done. I have forgotten you and everything you told me. If you miss me, the door is in the group.'); }
+    if (word === 'stop' || word === 'forget') { const pages = me ? this.leave(me) : 0; return this.t.say(chat, `Done. I have forgotten you and everything you told me.${pages ? ` I am painting over ${pages === 1 ? 'the page' : 'the pages'} in the album that you were on.` : ''} If you miss me, the door is in the group.`); }
     if (!me) {
       if (!this.s.get('group')) return this.t.say(chat, 'I am Nog. I play a game with one family, in their group chat. I have not moved in yet.');
       if (!(await this.t.inGroup(this.s.get('group'), m.from.id))) return this.c.houses
@@ -190,7 +191,7 @@ export class Nog {
   }
 
   leave(me) {
-    if (!me) return;
+    if (!me) return 0;
     this.s.tx(() => {
       this.s.run('delete from secret where teller = ? or about = ?', me.id, me.id);
       this.s.run('delete from pass where person = ?', me.id);
@@ -198,6 +199,9 @@ export class Nog {
       if (me.name) this.ears.talk = this.ears.talk.filter((l) => !l.startsWith(`${me.name}: `));
       this.s.run("update person set gone = 1, name = '', tg = ? where id = ?", -me.id, me.id);
     });
+    const pages = this.album?.forget(me.id) ?? 0;
+    if (pages) this.later('album', () => this.album.cover(page.blank));
+    return pages;
   }
 
   async handOver(me, chat) {
@@ -271,9 +275,9 @@ export class Nog {
   /** A voice note as words, or a picture as one line about it. Null when there is nothing, or he can't open it. */
   async media(m, room) {
     const v = m.voice, p = m.photo?.filter((x) => Math.max(x.width, x.height) <= 1300).at(-1) ?? m.photo?.[0];
-    if (!(v || p) || !this.t.files || !this.brain.hear || (v && v.duration > 90) || !room()) return null;
+    if (!(v || p) || !this.t.files || !(this.brain.hear || (v && this.voice)) || (v && v.duration > 90) || !room()) return null;
     const bytes = await this.t.file((v ?? p).file_id);
-    const said = v ? await this.brain.hear(this.c.hearer, bytes) : await this.brain.look(this.c.listener, bytes);
+    const said = v ? await (this.voice ? this.voice.hear(bytes, this.s.people().map((x) => x.name)) : this.brain.hear(this.c.hearer, bytes)) : await this.brain.look(this.c.listener, bytes);
     return said ? `(${v ? 'voice note' : 'picture'}) ${said}` : null;
   }
 
@@ -345,7 +349,7 @@ export class Nog {
       const s = any(strange.filter((x) => !used.includes(x.id)));
       phone = structuredClone(s.phone); names = s.names; answer = s.answer; oddity = s.id;
     }
-    phone = await develop(this.brain, phone);
+    phone = await develop(this.brain, phone, this.voice);
 
     const seats = {}, passes = [];
     people.forEach((p, i) => { const token = randomBytes(18).toString('base64url'), seat = owner ? i : i + 100; seats[hash(token)] = seat; passes.push({ token, person: p.id, seat }); });
@@ -355,7 +359,7 @@ export class Nog {
     at ??= await this.shelf.make(what);
     this.s.tx(() => {
       const id = Number(this.s.run('insert into day (state, owner, strange, phone, names, answer, sprite, url, at, first) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-        'ready', owner, oddity, JSON.stringify({ kept: keepsakes(phone) }), JSON.stringify(names), answer, at.name, at.url, Date.now(), first ? 1 : 0).lastInsertRowid);
+        'ready', owner, oddity, JSON.stringify({ kept: keepsakes(phone), said: phone.voicemail?.src, page: owner && this.album?.on ? best(phone) : undefined }), JSON.stringify(names), answer, at.name, at.url, Date.now(), first ? 1 : 0).lastInsertRowid);
       for (const p of passes) this.s.run('insert into pass values (?, ?, ?, ?)', p.token, id, p.person, p.seat);
       for (const x of secrets) this.s.run(`update ${pick.heard ? 'note' : 'secret'} set day = ? where id = ?`, id, x.id);
     });
@@ -385,8 +389,49 @@ export class Nog {
     const rows = [[['Look inside', this.link('look')]]];
     if (day.first) rows.push([['Everybody has guessed', { data: `back:${day.id}` }]]);
     await this.t.say(this.s.get('group'), text, rows);
+    await this.play(day);
     for (const p of this.s.all('select p.tg, p.name, x.token from pass x join person p on p.id = x.person where x.day = ? and p.gone = 0', day.id)) {
       await this.dm(p.tg, `${day.first ? 'Found it' : `Morning, ${p.name}`}. This is your way in, so keep it to yourself. You get one guess.`, [[['Open the phone', `${this.c.base}/p/${p.token}`]]]);
+    }
+  }
+
+  /** The message somebody left on the phone, for everybody to hear. Nobody has to open anything to start arguing. */
+  async play(day) {
+    const { said, ...rest } = JSON.parse(day.phone), m = /^data:audio\/mpeg;base64,(.+)$/.exec(said ?? '');
+    if (!m) return;
+    this.s.run('update day set phone = ? where id = ?', JSON.stringify(rest), day.id);
+    await this.t.voice(this.s.get('group'), Buffer.from(m[1], 'base64'), 'There was one message on it.').catch((e) => this.log(`voicemail: ${e.message}`));
+  }
+
+  /**
+   * One page of every phone that belonged to somebody here. It is made after the reveal, so there is nothing on it that
+   * the group hasn't heard. If Box is away he tries again later, and after two days he gives up and forgets it.
+   */
+  async pages(now = Date.now()) {
+    if (!this.album || this.paging) return;
+    this.paging = true;
+    try { await this.eachPage(now); } finally { this.paging = false; }
+  }
+  async eachPage(now) {
+    for (const day of this.s.all("select * from day where state = 'over' order by id")) {
+      const { page: p, ...rest } = JSON.parse(day.phone);
+      if (!p) continue;
+      const done = () => this.s.run('update day set phone = ? where id = ?', JSON.stringify(rest), day.id);
+      if (!this.album.on || this.s.byId(day.owner)?.gone || now - day.over > 2 * DAY) { done(); continue; }
+      try {
+        const guesses = this.s.all('select g.who, p.name, p.id from guess g join person p on p.id = g.person where g.day = ? and p.gone = 0 order by p.id', day.id);
+        const told = this.s.all('select s.text, p.name, p.id from secret s join person p on p.id = s.teller where s.day = ? order by s.id', day.id), heard = this.s.all('select text from note where day = ? order by id', day.id);
+        const got = guesses.filter((g) => g.who === day.answer), title = `${day.answer}'s phone`, date = this.today(day.at);
+        const what = { ...p, title, when: new Intl.DateTimeFormat('en-GB', { timeZone: this.zone, dateStyle: 'full' }).format(day.at),
+          told: [...told.map((s) => `${s.name} told me: "${s.text}"`), ...heard.map((h) => `I heard it myself: "${h.text}"`)],
+          guesses: `${!guesses.length ? 'Nobody guessed.' : !got.length ? 'Nobody got it.' : got.length === guesses.length && got.length > 1 ? 'Everybody got it.' : `${and(got.map((g) => g.name))} got it.`} The phone is in the river. I kept this page.` };
+        const picture = await page.draw(what), bytes = picture ?? page.write(what);
+        await this.album.add({ day: day.id, name: `${date} ${title}.${picture ? 'jpg' : 'txt'}`, title, people: [...new Set([day.owner, ...told.map((s) => s.id), ...guesses.map((g) => g.id)])], bytes });
+        done();
+        const first = this.album.pages.length === 1, group = this.s.get('group');
+        const line = first ? 'The phone is gone. I kept one page of it, for the family album. If you don\'t want an album, say "Nog, no album".' : 'One page for the album.';
+        await (picture ? this.t.photo(group, picture, line) : this.t.say(group, line)).catch((e) => this.log(`album: ${e.message}`));
+      } catch (e) { this.log(`album: ${e.message}`); }
     }
   }
 
@@ -429,6 +474,7 @@ export class Nog {
     this.s.run('delete from pass where day = ?', day.id);
     this.s.run('delete from secret where day is not null and at < ?', Date.now() - 60 * DAY);
     await this.home(day).drop(day.sprite).catch((e) => { this.log(`drop: ${e.message}`); this.s.set('drop', [...(this.s.get('drop') ?? []), day.sprite]); });
+    await this.pages();
   }
 
   reveal(day) {
@@ -489,6 +535,8 @@ export class Nog {
     const left = [];
     for (const name of this.s.get('drop') ?? []) await (name.startsWith('nog-phone-') ? this.sprites : this.shelf)?.drop(name).catch(() => left.push(name));
     this.s.set('drop', left);
+    await this.pages();
+    if (this.album && this.s.get('album:cover')?.length) await this.album.cover(page.blank);
   }
 
   /** What this group's clock says it is time for. Late is fine, up to three hours. */
@@ -507,6 +555,7 @@ export class Nog {
   async forgetAll() {
     for (const d of this.s.all("select * from day where state <> 'over'")) await this.home(d).drop(d.sprite).catch((e) => this.log(`drop: ${e.message}`));
     this.ears.talk = [];
+    if (this.album?.forget()) this.later('album', () => this.album.cover(page.blank));
     this.s.tx(() => {
       for (const t of ['secret', 'note', 'guess', 'pass', 'day', 'person']) this.s.run(`delete from ${t}`);
       for (const k of ['group', 'title', 'listen', 'asking', 'began', 'offered', 'zone', 'painted', 'chimed']) this.s.run('delete from kv where k = ?', k);
@@ -527,5 +576,8 @@ export class Nog {
   weekday() { return new Date(`${this.today()}T12:00:00Z`).getUTCDay(); }
 }
 
-/** A few lines of each phone, so that the next one doesn't repeat them. The rest is not kept. */
+/** A few lines of each phone, so that the next one doesn't repeat them. */
 const keepsakes = (p) => [p.searches.at(-1), p.alarms.at(-1)?.label, ...p.photos.map((f) => f.caption), p.messages.with].filter(Boolean);
+
+/** What a page of the album is made of. It waits here until the reveal. */
+const best = (p) => { const said = p.messages.lines.filter((l) => l.from !== 'time'), f = p.photos.find((x) => x.src) ?? p.photos[0]; return { with: p.messages.with, lines: said.slice(-3), photo: f && { caption: f.caption, src: f.src }, said: p.voicemail && { from: p.voicemail.from, text: p.voicemail.text } }; };

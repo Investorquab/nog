@@ -19,8 +19,8 @@ const TALK = 200;            // and all of them together
 const JURY = { demo: [20, 40], fish: [60, 300] };  // the same, for somebody with the judges' link
 
 export class Demo {
-  constructor({ store, brain, jury = null, sprites, shelf, config, street = null, log = console.log, awake = async () => {} }) {
-    Object.assign(this, { s: store, brain, jury, sprites, shelf, c: config, street, log, awake });
+  constructor({ store, brain, voice = null, jury = null, sprites, shelf, config, street = null, log = console.log, awake = async () => {} }) {
+    Object.assign(this, { s: store, brain, voice, jury, sprites, shelf, c: config, street, log, awake });
     this.family = JSON.parse(readFileSync(path.join(ROOT, 'web', 'family.json'), 'utf8'));
     // Phones that were written before. They cost nothing, so there is always something to play with.
     this.others = readdirSync(path.join(ROOT, 'strange')).filter((f) => f.endsWith('.json')).sort().map((f) => { const x = JSON.parse(readFileSync(path.join(ROOT, 'strange', f), 'utf8')); return { people: x.names, answer: x.answer, phone: x.phone }; });
@@ -83,7 +83,7 @@ export class Demo {
     if (!phone) throw new Error('three bad tries');
     job.answer = owner;
     job.stage = 'pictures';
-    const done = await develop(brain, phone);
+    const done = await develop(brain, phone, this.voice);
     job.stage = 'packing';
     const [pass, friend] = [18, 18].map((n) => randomBytes(n).toString('base64url')), until = Date.now() + KEEP;
     const what = { phone: done, names: people.map((p) => ({ name: p.name, who: '' })), seats: { [hash(pass)]: 100, [hash(friend)]: 101 }, until };

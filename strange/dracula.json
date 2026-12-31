@@ -104,6 +104,13 @@
     "shows": "a long wooden box with a duvet, two pillows and a hot water bottle in it",
     "caption": "Finally got the good pillows"
    }
-  ]
+  ],
+  "voicemail": {
+   "from": "Castle Boiler Man",
+   "voice": "man",
+   "text": "Good morning. It is the boiler man. I have fixed your heating... I also opened the curtains for you. It was very dark in there. Somebody shouted. Anyway. That will be eighty pounds.",
+   "src": "said-dracula.mp3",
+   "secs": 14
+  }
  }
 }

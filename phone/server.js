@@ -11,9 +11,9 @@ import { fileURLToPath } from 'node:url';
 
 const OPEN = 101;    // the seat behind a link that a visitor sends on. Any number of people can sit in it
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const KIND = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.woff2': 'font/woff2', '.jpg': 'image/jpeg' };
+const KIND = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg' };
 export const SAFE = {
-  'content-security-policy': "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+  'content-security-policy': "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
   'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'x-robots-tag': 'noindex', 'permissions-policy': 'camera=(), microphone=(), geolocation=()',
 };
 export const hash = (s) => createHash('sha256').update(String(s)).digest('hex');
@@ -79,8 +79,8 @@ export class Back {
     const all = (d, at = '') => readdirSync(path.join(d, at), { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? all(d, path.join(at, f.name)) : [path.join(at, f.name)]));
     return all(this.dir).filter((f) => !f.endsWith('.new')).sort();
   }
-  /** What Nog put here, without the guesses and the links. Pictures are too long to read. */
-  held() { const { phone, names, until, made } = this.phone.s; return JSON.stringify({ phone, names, until, made }, (_, v) => (typeof v === 'string' && v.startsWith('data:') ? '(a picture)' : v), 1); }
+  /** What Nog put here, without the guesses and the links. Pictures and recordings are too long to read. */
+  held() { const { phone, names, until, made } = this.phone.s; return JSON.stringify({ phone, names, until, made }, (_, v) => (typeof v === 'string' && v.startsWith('data:') ? (v.startsWith('data:audio') ? '(a recording)' : '(a picture)') : v), 1); }
   async facts() {
     const now = Date.now(), { names, made, until, seats } = this.phone.s;
     if (!this.tried || now - this.tried.at > 60_000) {

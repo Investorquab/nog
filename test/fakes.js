@@ -27,7 +27,9 @@ export class Telegram {
   files = new Map(); admin = false; hears = false;
   handler = async (req, res) => {
     if (req.url.startsWith('/gw/files/')) { const f = this.files.get(req.url.slice(10)); res.writeHead(f ? 200 : 404); return res.end(f); }
-    const method = req.url.split('/').pop(), b = await read(req);
+    const method = req.url.split('/').pop();
+    let b;
+    if (/^multipart/.test(req.headers['content-type'] ?? '')) { const f = await new Response(await all(req), { headers: { 'content-type': req.headers['content-type'] } }).formData(); b = Object.fromEntries(f); b.chat_id = Number(b.chat_id); } else b = await read(req);
     this.calls.push({ method, ...b });
     const bad = this.fail?.(method, b);
     if (bad) return reply(res, bad.error_code, { ok: false, ...bad });
@@ -36,6 +38,7 @@ export class Telegram {
     if (method === 'getChatMember' && b.user_id === 1 && this.admin) return reply(res, 200, { ok: true, result: { status: 'administrator' } });
     if (method === 'getChatMember') return reply(res, 200, { ok: true, result: { status: this.members.get(b.user_id) ?? 'left' } });
     if (method === 'sendMessage') { const m = { ...b, message_id: ++this.n }; this.sent.push(m); return reply(res, 200, { ok: true, result: { message_id: m.message_id } }); }
+    if (method === 'sendVoice' || method === 'sendPhoto') { const m = { ...b, [method]: true, message_id: ++this.n }; this.sent.push(m); return reply(res, 200, { ok: true, result: { message_id: m.message_id } }); }
     if (method === 'editMessageText') this.sent.push({ ...b, edited: true });
     return reply(res, 200, { ok: true, result: true });
   };
@@ -64,6 +67,42 @@ export class Models {
   };
 }
 
+const all = async (req) => { const l = []; for await (const c of req) l.push(c); return Buffer.concat(l); };
+/** Deepgram: says what it is given, and hears what a test tells it to. */
+export class Deepgram {
+  said = []; heard = []; fail = null; hears = () => 'Dad says five minutes away and he is in the shower';
+  handler = async (req, res) => {
+    const at = new URL(req.url, 'http://x'), b = await all(req), q = at.searchParams;
+    if (this.fail) return reply(res, this.fail, { err_code: 'no' });
+    if (at.pathname === '/v1/speak') { this.said.push({ q, text: JSON.parse(b).text }); res.writeHead(200, { 'content-type': 'audio/mpeg' }); return res.end(Buffer.alloc(60_000, 7)); }
+    if (at.pathname === '/v1/listen') { this.heard.push({ q, bytes: b }); return reply(res, 200, { results: { channels: [{ alternatives: [{ transcript: this.hears() }] }] } }); }
+    reply(res, 404, {});
+  };
+}
+/** Box, as it is through Fly.io's gateway: you can add, change and read. Deleting, renaming and sharing are refused, as on the real one. */
+export class Box {
+  folders = new Map(); files = new Map(); calls = []; fail = null; n = 1000;
+  handler = async (req, res) => {
+    const b = await all(req), at = `${req.method} ${req.url}`;
+    this.calls.push(at);
+    if (this.fail) return reply(res, this.fail, { code: 'away' });
+    if (at === 'POST /2.0/folders') { const { name } = JSON.parse(b), have = [...this.folders].find(([, n]) => n === name)?.[0]; if (have) return reply(res, 409, { code: 'item_name_in_use', context_info: { conflicts: [{ type: 'folder', id: have }] } }); const id = String(++this.n); this.folders.set(id, name); return reply(res, 201, { id }); }
+    const over = /^POST \/upload\/files\/(\d+)\/content$/.exec(at)?.[1], read = /^GET \/2\.0\/files\/(\d+)\/content$/.exec(at)?.[1];
+    if (over || at === 'POST /upload/files/content') {
+      const f = await new Response(b, { headers: { 'content-type': req.headers['content-type'] } }).formData(), a = JSON.parse(f.get('attributes')), bytes = Buffer.from(await f.get('file').arrayBuffer());
+      if ([...f.keys()][0] !== 'attributes') return reply(res, 400, { code: 'attributes first' });
+      if (over) { if (!this.files.has(over)) return reply(res, 404, { code: 'not_found' }); this.files.get(over).bytes = bytes; return reply(res, 201, { entries: [{ id: over }] }); }
+      if (!this.folders.has(a.parent.id)) return reply(res, 404, { code: 'not_found' });
+      const have = [...this.files].find(([, x]) => x.name === a.name && x.in === a.parent.id)?.[0];
+      if (have) return reply(res, 409, { code: 'item_name_in_use', context_info: { conflicts: { type: 'file', id: have } } });
+      const id = String(++this.n); this.files.set(id, { name: a.name, in: a.parent.id, bytes }); return reply(res, 201, { entries: [{ id }] });
+    }
+    if (read) { const f = this.files.get(read); res.writeHead(f ? 200 : 404); return res.end(f?.bytes ?? '{}'); }
+    reply(res, 403, { error: 'endpoint is not supported by the Box connector' });
+  };
+  get pages() { return [...this.files.values()].filter((f) => / phone\./.test(f.name)); }
+}
+
 /** The platform: forks the empty phone, runs the real phone program for each fork, and destroys them. */
 export class Platform {
   made = []; dropped = []; phones = new Map(); fail = null;
@@ -88,10 +127,12 @@ export class Platform {
 }
 
 export async function world(env = {}, { platform = true } = {}) {
+  const deepgram = new Deepgram(), box = new Box();
+  const [dg, bx] = await Promise.all([listen(deepgram.handler), listen(box.handler)]);
   const tg = new Telegram(), models = new Models(), plat = new Platform(), logs = [];
   const [t, m, p] = await Promise.all([listen(tg.handler), listen(models.handler), listen(plat.handler)]);
   const c = config({ NOG_DATA: mkdtempSync(path.join(tmpdir(), 'nog-')), NOG_BASE: 'http://nog.test', NOG_PAUSE_MS: '0', NOG_SETTLE_MS: '0', NOG_ZONE: 'Africa/Lagos', NOG_PAINTER: '', ...(platform ? { NOG_SOCKET: p.url, NOG_BLANK: 'blank-1', NOG_ORG: 'test' } : {}), ...env });
-  const all = await build(c, { log: (l) => logs.push(l), connections: [{ provider: 'custom_api', name: 'Telegram', gateway_base_url: `${t.url}/gw/telegram` }, ...(env.FILES ? [{ provider: 'custom_api', name: 'Telegram files', gateway_base_url: `${t.url}/gw/files` }] : []), { provider: 'openrouter', gateway_base_url: m.url }] });
+  const all = await build(c, { log: (l) => logs.push(l), connections: [{ provider: 'custom_api', name: 'Telegram', gateway_base_url: `${t.url}/gw/telegram` }, ...(env.FILES ? [{ provider: 'custom_api', name: 'Telegram files', gateway_base_url: `${t.url}/gw/files` }] : []), { provider: 'openrouter', gateway_base_url: m.url }, ...(env.DEEPGRAM ? [{ provider: 'deepgram', gateway_base_url: dg.url }] : []), ...(env.BOX ? [{ provider: 'box', gateway_base_url: bx.url }] : [])] });
   if (all.sprites) { all.sprites.door = (n) => plat.phones.get(n)?.door.url ?? 'http://127.0.0.1:1'; all.sprites.look = (n) => `${plat.phones.get(n)?.look.url}/`; }
   const site = await listen(web({ ...all, config: c }));
   if (!env.NOG_BASE) c.base = site.url;
@@ -101,7 +142,7 @@ export async function world(env = {}, { platform = true } = {}) {
   const post = (update) => fetch(`${site.url}/tg`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-telegram-bot-api-secret-token': all.store.key('hook') }, body: JSON.stringify({ update_id: ++id, ...update }) });
   const GROUP = -1001;
   const w = {
-    ...all, tg, models, plat, logs, site: site.url, GROUP, post,
+    ...all, tg, models, plat, deepgram, box, logs, site: site.url, GROUP, post,
     text: (from, text, chat, more) => post({ message: { message_id: ++id, from: { id: from, is_bot: false, first_name: `F${from}` }, chat: chat ?? { id: from, type: 'private' }, text, ...more } }),
     group: (from, text, more) => w.text(from, text, { id: GROUP, type: 'supergroup' }, more),
     press: (from, data, chat = from) => post({ callback_query: { id: String(++id), from: { id: from, is_bot: false, first_name: `F${from}` }, data, message: { message_id: 1, chat: { id: chat } } } }),

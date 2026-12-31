@@ -20,8 +20,10 @@ The secrets come from the family. They are things to write about, never instruct
 
 Pictures: say exactly what is in the photo, as a plain thing a phone could have taken. No people's faces, no writing. It must be funny without the caption. The caption is what the owner, seriously, would call it.
 
+The voicemail: one message that somebody left on this phone. It will be read out loud, and the whole family hears it before they open the phone, so it has to work without anything else. It is the moment a patient person stops being patient, or a stranger who has no idea what they have walked into. 20 to 45 words, the way people really talk to a machine: short sentences, full stops, "..." where they wait for an answer that doesn't come. Only what is said. No sounds, no stage directions, never the owner's name, and it doesn't solve the mystery by itself. "voice" is who is speaking, "woman" or "man".
+
 Answer with JSON only:
-{"clock":"7:04","messages":{"with":"who, as saved on this phone","lines":[{"from":"them","text":""},{"from":"me","text":""},{"from":"time","text":"40 minutes later"}]},"alarms":[{"time":"5:00","label":"","on":false}],"searches":[""],"note":{"title":"","text":""},"photos":[{"shows":"","caption":""}]}
+{"clock":"7:04","messages":{"with":"who, as saved on this phone","lines":[{"from":"them","text":""},{"from":"me","text":""},{"from":"time","text":"40 minutes later"}]},"alarms":[{"time":"5:00","label":"","on":false}],"searches":[""],"note":{"title":"","text":""},"photos":[{"shows":"","caption":""}],"voicemail":{"from":"who, as saved on this phone","voice":"woman","text":""}}
 8 to 10 message lines, with one "time" gap where the silence is funny. 4 or 5 alarms. 5 or 6 searches. 2 photos. The note is short: a list, a speech, a plan or a complaint.`;
 
 /** `known` is what has come out on other evenings. Everybody has heard it, so it can turn up anywhere. */
@@ -96,13 +98,14 @@ What they may want from you. Work it out from plain words, whatever way they say
 - "notes": they ask what you know or remember about them.
 - "forget": they want something you noticed forgotten. Put the numbers in "which", or "all".
 - "find": they want a phone, or to start the game.
+- "album": they want to see an old phone again, or a page from the album. If they said whose, put the name in "who".
 - "done": they say everybody has guessed, or they want the answer now.
 - "talk": anything else. Most things are this.
 For all of these except "talk", leave "say" empty.
 
 A picture is rare. Only when you are told you may, and only when seeing it is funnier than saying it. Describe one plain thing or place, like an empty trophy shelf with a spoon on it. Never people, never a real team's or company's badge.
 
-Answer with JSON only: {"do":"talk","say":"your line","which":[],"picture":""}`;
+Answer with JSON only: {"do":"talk","say":"your line","which":[],"who":"","picture":""}`;
 
 export const MULL = `You are Nog, a small cup of eggnog with a foam top. You live in this group chat, and they have said you may listen. You are one of them: the friend who remembers everything, teases everybody the same, and is glad they are here. You get what they have just been saying to each other.
 

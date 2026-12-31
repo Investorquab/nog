@@ -1,4 +1,4 @@
-import { choices, el, nog, phone } from './kit.js';
+import { choices, el, nog, phone, tape } from './kit.js';
 
 const $ = (id) => document.getElementById(id);
 // Judges come with a link of their own. Nog keeps some paper and a place for them.
@@ -20,6 +20,7 @@ const SHOW = [
   () => line('Nog', 'The bathroom. Of course he is. I will keep it until tomorrow.'),
   () => el('li', { class: 't' }, 'This morning, in the group'),
   () => line('Nog', 'I found a phone. It belongs to one of you.', el('div', { class: 'peek', 'aria-label': 'Messages on the phone he found' }, ...day.phone.messages.lines.slice(4, 8).map((l) => el('div', { class: l.from === 'me' ? 'b me' : 'b' }, l.text)))),
+  () => line('Nog', 'There was one message on it.', tape(day.phone.voicemail)),
   () => line('Tobi', 'That is Mum'),
   () => line('Mum', 'Tobi I have never been late in my life'),
   () => el('li', { class: 't' }, 'Tonight, in the group'),
@@ -107,7 +108,7 @@ function send(url, names) {
   return el('div', {}, big('Send it to a friend', async () => { if (!navigator.share) return paste(); try { await navigator.share({ text, url }); } catch (e) { if (e.name !== 'AbortError') paste(); } }), said);
 }
 
-const STAGES = [['listening', 'He is listening'], ['writing', 'He is writing the phone, and somebody else checks it is kind and can be guessed'], ['pictures', 'He is taking the picture'], ['packing', 'He is giving it a computer of its own']];
+const STAGES = [['listening', 'He is listening'], ['writing', 'He is writing the phone, and somebody else checks it is kind and can be guessed'], ['pictures', 'He is taking the picture and listening to the voicemail'], ['packing', 'He is giving it a computer of its own']];
 const oops = (t) => wait.replaceChildren(el('p', { class: 'oops' }, t));
 $('form').addEventListener('submit', async (e) => {
   e.preventDefault();

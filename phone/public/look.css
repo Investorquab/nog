@@ -58,4 +58,10 @@ p{margin:0 0 14px}
 .back dl{margin:18px 0 0}.back dt{font-weight:800;border-top:2px solid var(--ink);padding-top:10px}.back dd{margin:2px 0 14px}.back ul{list-style:none;margin:0;padding:0;font-size:15px}.back li{display:flex;justify-content:space-between;gap:12px;padding:3px 0}.less{font-size:15px;color:var(--mute)}
 .page{white-space:pre-line}
 .page .h{font-size:27px;white-space:normal}
+/* The message somebody left */
+.in>.h{font-size:27px}
+.tape{display:flex;align-items:center;gap:12px;margin:4px 0 16px}.tape button{width:56px;height:56px;border:0;border-radius:50%;background:var(--green);display:grid;place-items:center;flex:none}.tape button:hover{background:#0a5630}.tape svg{width:26px;height:26px;display:block}
+.tape span{font-variant-numeric:tabular-nums;font-size:15px;color:var(--mute)}
+progress{appearance:none;flex:1;height:8px;border:0;border-radius:4px;background:#d9d4cd;overflow:hidden}progress::-webkit-progress-bar{background:#d9d4cd}progress::-webkit-progress-value{background:var(--green)}progress::-moz-progress-bar{background:var(--green)}
+.spoken{border-left:4px solid var(--foam);padding-left:12px;border-color:#e7c85a}
 @media (prefers-reduced-motion:no-preference){.glass>.app{animation:open .16s ease-out}@keyframes open{from{transform:scale(.94)}}.apps button:active{transform:scale(.94)}}

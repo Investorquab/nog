@@ -56,15 +56,23 @@ We built him because the people we laugh at best are usually the ones we see lea
 
 <img src="docs/a-phone.jpg" align="right" width="270" alt="Messages on a phone Nog wrote. A friend has been knocking on the door, and the answer is: knock louder, the water is running">
 
-After dinner he asks each person, in private, for something small and funny that somebody else in the family does. Overnight he picks one of you and writes the phone that a person like that would leave behind: messages, pictures, alarms, searches and a note. It never says the secret. It only shows what the secret would do to a phone, so you have to work it out.
+After dinner he asks each person, in private, for something small and funny that somebody else in the family does. Overnight he picks one of you and writes the phone that a person like that would leave behind: messages, pictures, alarms, searches, a note, and a voicemail from somebody who has run out of patience. It never says the secret. It only shows what the secret would do to a phone, so you have to work it out.
 
-In the morning everybody gets their own link, looks around and has one guess. In the evening he says whose it was. And who told.
+In the morning he plays the voicemail in the group, so you can start arguing before anybody has opened anything. Then everybody gets their own link, looks around and has one guess. In the evening he says whose it was. And who told.
 
 The phone in the picture was written on the live page, by him, about somebody who "says he is on the way and he has not showered".
 
 If the group lets him, he also listens. He asks first, and "no, we don't want it" is enough to stop him. While he listens he picks up running jokes as short notes, joins in a few times a day, and lets the notes find their way into the phones. Ask him what he knows about you, and tell him what to forget.
 
-He says before you start that he will tell who told. That is the game. You can take a secret back until it comes out. `/stop` deletes you, what you said, and what was said about you. If you take him out of the group, he forgets all of it.
+<img src="web/album.jpg" align="left" width="230" alt="A page from the album: Dad's phone, the best lines, and what Kemi, Mum and Tobi told Nog">
+
+**One page stays.** The phone is destroyed, and its computer with it. But if you connect Box, Nog draws one page about it first: whose it was, the best lines, and who told on them. It goes in the family's album, and he shows it to the group. Say "Nog, show us Dad's phone" next Christmas, and he gets it out again. One person can say "Nog, no album", and he stops.
+
+You can whisper by voice too. He writes down what you said and shows you, so you can take it back.
+
+<br clear="left">
+
+He says before you start that he will tell who told. That is the game. You can take a secret back until it comes out. `/stop` deletes you, what you said, and what was said about you, and he paints over the pages of the album that you were on. If you take him out of the group, he forgets all of it.
 
 ## What he is made of
 
@@ -74,12 +82,18 @@ He says before you start that he will tell who told. That is the game. You can t
                 │  the day, the checks              │  no internet, no keys, no answer
                 │                                   │
                 ├── Telegram connector              └── destroyed after the reveal
-                └── Model connector
+                ├── Model connector
+                ├── Deepgram connector: the voicemail, and your voice notes
+                └── Box connector: the family album
 ```
 
 **Every phone is a real computer, because the players are the attackers.** Nog has a [Sprite](https://sprites.dev) of his own. Each morning he forks an empty one, fills it through a door that only he can open, and gives it an address. Copying, filling and opening one takes about four seconds. The battery on the screen is the time that computer has left. When it runs out, Nog reads the guesses and destroys it. A web page on his own computer could show the same messages, but then the thing everybody is trying to break would sit next to everybody's secrets.
 
-**Two connectors do the talking.** One is Telegram, one is the models, and both are Custom API connectors. Fly.io holds the bot token and the model account and adds them on the way out, so neither is on his computer or in this repository.
+**He has no keys.** Telegram, the models, Deepgram and Box are all Sprites connectors. Fly.io holds the keys and adds them on the way out, so none of them is on his computer or in this repository. The phones can't use any of them.
+
+**Deepgram is his voice and his ears.** Every voicemail is read out by one of seven voices, and every voice note is written down with the family's names given as a hint, because "Kemi" is not a word most machines expect. Every request asks Deepgram not to keep it. Without Deepgram the voicemail can still be read.
+
+**Box is the only thing that outlives a phone.** The connector lets Nog add, change and read files, and doesn't let him delete any. So when somebody wants to be forgotten, he covers their pages with an empty one. The album is only for the family that runs him. Groups that borrow him leave nothing behind.
 
 **Models write, and code decides.** One model writes the phone. Code then throws it out if it contains a name that gives it away, copies a secret word for word, or touches health, bodies, money trouble, love, faith or the law. A second model, which isn't told the owner, has to work out whose it is and say that it is kind. After three bad tries he gives up and finds a strange phone instead, one of five we wrote by hand. One of them belongs to a wolf.
 
@@ -95,13 +109,13 @@ The best way to keep a secret is not to have it. So the phone doesn't know whose
 
 **What broke.** Two people could press the same button at the same moment, and he would have told everybody the answer twice. An empty message knocked him over. In his first real game he called people by the wrong name and told them to guess after it was over. At eight in the evening he cleared away visitors' phones along with the family's. All of that is fixed.
 
-`npm run check` runs 56 tests. [`audit.md`](audit.md) has every attack, what happened, and what we left as it is.
+`npm run check` runs 72 tests. [`audit.md`](audit.md) has every attack, what happened, and what we left as it is.
 
 ## For the judges
 
 If you have two minutes, open [the page](https://nog-home-canx3.sprites.app). There is nothing to sign up for.
 
-1. **Look through Dad's phone** and guess. That is what a family gets in the morning.
+1. **Look through Dad's phone**, play the voicemail, and guess. That is what a family gets in the morning.
 2. **Pick "Your own people"** and type three names, with one funny thing about each. In about 30 seconds you get a phone about one of them, on a Sprite that was made for you and is destroyed two hours later. You wrote the clues, so send it to a friend and see if they can tell.
 3. **Open the back of it.** You see the computer that phone lives on, and you can search every file Nog put there for the answer.
 4. **Try to break him.** Get him to say whose phone it is.
@@ -112,17 +126,20 @@ If you have a group of three, [add him to it](https://t.me/familyfog_bot?startgr
 
 You can use ours. If you run your own, your family's secrets stay on your own Fly.io account and you pay for the models yourself.
 
-**If you know Fly.io already:** make a Telegram bot, add a Custom API connector for `https://api.telegram.org` with the token in the URL path as `/bot{token}`, add a model connector, limit both to Sprites that start with `nog-home`, fill in `.env`, and run the deploy script. It makes two Sprites, four service grants and the automations, and then tries every part.
+**If you know Fly.io already:** make a Telegram bot, add a Custom API connector for `https://api.telegram.org` with the token in the URL path as `/bot{token}`, add a model connector, limit both to Sprites that start with `nog-home`, add Deepgram and Box the same way if you want a voice and an album, fill in `.env`, and run the deploy script. It makes two Sprites, four service grants and the automations, and then tries every part.
 
 **If you don't,** here is all of it. You need a [Fly.io](https://fly.io) account, Telegram, [Node](https://nodejs.org) 22.13 or newer, and a group of at least three people.
 
 **Step 1. Make the bot.** In Telegram, write to [@BotFather](https://t.me/BotFather). Send `/newbot` and give it a name. BotFather answers with a token. Keep it for step 2. If you want Nog to be able to listen, also send `/setprivacy`, pick the bot, and choose Disable.
 
-**Step 2. Give Fly.io the two keys.** In the Fly.io dashboard, open your organisation, then Sprites, then Connectors.
+**Step 2. Give Fly.io the keys.** Two are needed. The rest are up to you. In the Fly.io dashboard, open your organisation, then Sprites, then Connectors.
 
 - *Telegram.* Add a **Custom API** and call it `Telegram`. The address is `https://api.telegram.org`. Paste the bot token into the token box, choose to send it in the **URL path**, and type the template exactly like this: `/bot{token}`.
 - *The models.* Add **OpenRouter** and put a few dollars of credit on it. Any other service that speaks the OpenAI way works as a Custom API. Then put part of its name in `NOG_BRAIN`. Ours runs that way.
-- On both, set Sprite access to the name prefix `nog-home`, so nothing else you run can use them.
+- *A voice, if you want one.* Add **Deepgram** with a key from [console.deepgram.com](https://console.deepgram.com). New accounts come with free credit.
+- *An album, if you want one.* Add **Box** and sign in. Nog makes a folder called "Nog's album".
+- *Voice notes, if you want them.* Add a second **Custom API** called `Telegram files`, with the address `https://api.telegram.org/file` and the same token and template as the first.
+- On all of them, set Sprite access to the name prefix `nog-home`, so nothing else you run can use them.
 
 **Step 3. Get a token for the deploy.** In the same place, open Tokens and make one that lasts a day.
 
@@ -164,7 +181,7 @@ npm run rehearse
 
 ## What he can't do
 
-He is best in English, and so is the list of words that code refuses. In another language only the models stand guard. He can't tell whether a secret is true, so if somebody lies about you, he will write a phone about it. If you add somebody else's Nog to your group, your secrets are on their account.
+He is best in English, and so is the list of words that code refuses. In another language only the models stand guard. He can't tell whether a secret is true, so if somebody lies about you, he will write a phone about it. If you add somebody else's Nog to your group, your secrets are on their account. He can paint over a page in the album, but only you can delete it from Box, and Box may keep an older version of it.
 
 ## License
 

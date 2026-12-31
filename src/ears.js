@@ -20,6 +20,10 @@ const YES = /^\W*(yes|yeah|yep|yup|sure|ok(ay)?|go on|why not|of course|fine|ple
 const NO = /^\W*(no|nah|nope|never|rather not|please don'?t)\b|\b(stop|don'?t|do not|quit) (listening|listen)\b|\b(turn|switch) (it|that|listening) off\b|\bwe want it off\b|\bears (closed|off)\b/i;
 const MAYBE = /\b(yes|yeah|yep|yup|sure|ok|okay|no|nah|nope|don'?t|listen\w*|on|off|fine|why not|go on)\b/i;
 
+const NOALBUM = /\b(no|stop (the|this|your|keeping (an|the))|don'?t (want|keep) (an|the)|without an) album\b/i;
+const KEEPALBUM = /\b(keep|start|bring back|we want) (an|the|our) album\b/i;
+const ALBUM = 10;                // pages he shows in a day
+
 export class Ears {
   constructor(nog) { this.n = nog; this.talk = []; this.fresh = 0; this.busy = Promise.resolve(); }
 
@@ -86,6 +90,9 @@ export class Ears {
 
     const who = me?.name || nameOf(m.from.first_name) || 'Somebody', theirs = (await this.words(m, called)).slice(0, 500);
     if (!theirs) return;
+    // One person is enough, and he doesn't need a model to understand it.
+    if (this.n.album && called && NOALBUM.test(theirs)) { this.n.s.set('album:off', true); return t.say(group, 'No more album, then. The pages that are in it stay where they are. If you want it back, say "Nog, keep the album".', null, m.message_id); }
+    if (this.n.album && called && KEEPALBUM.test(theirs)) { this.n.s.run("delete from kv where k = 'album:off'"); return t.say(group, 'Good. One page of every phone, from now on.', null, m.message_id); }
     if (!this.room('said', ANSWERS)) return NO.test(theirs) && this.on ? this.set(false) : undefined;
     void t.typing(group);
     const mine = answered ? (m.reply_to_message.text ?? '').slice(0, 300) : '', paint = this.mayPaint();
@@ -110,6 +117,7 @@ export class Ears {
     if (a.do === 'notes') return t.say(group, this.list(), null, m.message_id);
     if (a.do === 'forget') { const n = this.forget(a.which); return t.say(group, n ? `Gone. I have forgotten ${n === 1 ? 'it' : 'them'}.` : 'I could not find that one. Ask me what I know, and tell me the number.', null, m.message_id); }
     const say = (x) => t.say(group, x, null, m.message_id);
+    if (a.do === 'album') return this.show(a.who, say);
     if (a.do === 'find') return me ? this.n.findFirst(say) : say('Come in first. The button is up there.');
     if (a.do === 'done') return me ? this.n.giveBack(say) : say('Come in first. The button is up there.');
     const line = spoken(a.say, null);
@@ -117,6 +125,19 @@ export class Ears {
     this.remember(who, theirs); this.remember('Nog', line);
     if (paint && a.picture && await this.paint(a.picture, line, m.message_id)) return;
     return t.say(group, line, null, m.message_id);
+  }
+
+  /** An old page, fetched from Box. */
+  async show(who, say) {
+    const album = this.n.album, name = this.n.s.people().find((p) => who && same(p.name, String(who)))?.name;
+    if (!album) return say('I don\'t keep an album. When a phone goes in the river, it is gone.');
+    if (!album.pages.length) return say('There is nothing in the album yet. The first page comes with the next phone that belongs to one of you.');
+    if (!this.room('album', ALBUM)) return say('That is enough looking back for one day.');
+    let p;
+    try { p = await album.show(name); } catch (e) { this.n.log(`album: ${e.message}`); return say('The album is stuck in the drawer. Ask me again in a bit.'); }
+    if (!p) return say(`${name} is not in there yet. Give it time.`);
+    if (p.name.endsWith('.txt')) return say(p.bytes.toString('utf8').slice(0, 1500));
+    return this.n.t.photo(this.n.s.get('group'), p.bytes, `${p.title}. I threw it in the river, but I kept this.`);
   }
 
   /** Somebody talking to the others. He takes it in, and now and then he can't help himself. */
@@ -178,6 +199,7 @@ export class Ears {
       `Listening: ${listen === true ? 'on' : listen === false ? 'off' : 'they have not decided'}.`,
       last && !owner?.gone ? `The last phone was ${last.answer}'s. ${got.length ? `${and(got)} got it right.` : 'Nobody got it right.'}` : '',
       known.length ? `What everybody already knows:\n${known.map((k) => `- About ${k.about}: ${k.text}${k.teller ? ` (${k.teller} told)` : ''}`).join('\n')}` : '',
+      this.n.album?.pages.length ? `The album has ${this.n.album.pages.length} ${this.n.album.pages.length === 1 ? 'page' : 'pages'}: ${[...new Set(this.n.album.pages.map((p) => p.title))].slice(-12).join(', ')}.` : '',
       notes.length ? `What you have noticed yourself, with its number:\n${notes.map((x) => `${x.id}. ${x.about}: ${x.text}`).join('\n')}` : '',
     ].filter(Boolean).join('\n\n');
   }

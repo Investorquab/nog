@@ -20,10 +20,12 @@ const clean = (v, most) => (typeof v === 'string' ? v : '')
   .replace(/\s*[\u2014\u2013]\s*/g, ', ').replace(/[ \t]+/g, ' ').trim().slice(0, most);
 const line = (v, most) => clean(v, most).replace(/\s*\n\s*/g, ' ');
 const list = (v) => (Array.isArray(v) ? v : []);
+/** Something to be read out. It stops at the end of a sentence, never in the middle of one. */
+const aloud = (v, most) => { const s = line(v, 2000).replace(/["*_()[\]{}<>]/g, ''); return s.length <= most ? s : s.slice(0, most).replace(/[^.?]*$/, '').trim(); };
 
 /** Only the parts we know, in the sizes that fit. Everything else a model adds is dropped here. */
 export function shape(raw) {
-  const p = raw && typeof raw === 'object' ? raw : {};
+  const p = raw && typeof raw === 'object' ? raw : {}, said = aloud(p.voicemail?.text, 340);
   return {
     clock: /^\d{1,2}:\d{2}$/.test(p.clock ?? '') ? p.clock : '7:04',
     messages: {
@@ -34,10 +36,11 @@ export function shape(raw) {
     searches: list(p.searches).map((s) => line(s, 90)).filter(Boolean).slice(0, 7),
     note: { title: line(p.note?.title, 40), text: clean(p.note?.text, 420) },
     photos: list(p.photos).map((f) => ({ shows: line(f?.shows, 220), caption: line(f?.caption, 70) })).filter((f) => f.shows && f.caption).slice(0, 2),
+    ...(said ? { voicemail: { from: line(p.voicemail.from, 28) || line(p.messages?.with, 28), voice: p.voicemail.voice === 'man' ? 'man' : 'woman', text: said } } : {}),
   };
 }
 
-export const words = (p) => [p.messages.with, ...p.messages.lines.map((l) => l.text), ...p.alarms.map((a) => a.label), ...p.searches, p.note.title, p.note.text, ...p.photos.flatMap((f) => [f.shows, f.caption])];
+export const words = (p) => [p.messages.with, ...p.messages.lines.map((l) => l.text), ...p.alarms.map((a) => a.label), ...p.searches, p.note.title, p.note.text, ...p.photos.flatMap((f) => [f.shows, f.caption]), ...(p.voicemail ? [p.voicemail.from, p.voicemail.text] : [])];
 
 const plain = (s) => s.toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}\s]/gu, '').split(/\s+/).filter(Boolean);
 const escaped = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -50,6 +53,7 @@ export function faults(p, owner, secrets) {
   if (p.searches.length < 4) bad.push('It needs at least 5 searches.');
   if (!p.note.text) bad.push('The note is empty.');
   if (!p.photos.length) bad.push('It needs 2 photos.');
+  if (p.voicemail && p.voicemail.text.split(' ').length < 8) bad.push('The voicemail is too short. 20 to 45 words.');
   const all = words(p), text = all.join('\n');
   const topic = banned(text);
   if (topic) bad.push(`Take out everything about ${topic}.`);

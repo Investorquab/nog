@@ -65,7 +65,8 @@ test('with nothing to go on he finds a strange phone, and keeps quiet about nobo
   const w = await world();
   await w.movedIn();
   await w.nog.ring('morning');
-  assert.match(w.tg.last(w.GROUP).text, /not one of yours/);
+  assert.match(w.tg.to(w.GROUP).at(-2).text, /not one of yours/);
+  assert.equal(w.tg.last(w.GROUP).caption, 'There was one message on it.');
   const at = await w.open(1), r = await (await fetch(`${at.url}api/phone`, { headers: { 'x-pass': at.pass } })).json();
   assert.equal(r.you, null);
   assert.equal(r.names.length, 4);

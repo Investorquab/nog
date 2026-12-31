@@ -37,13 +37,16 @@ export class Telegram {
   }
   typing(chat) { return this.call('sendChatAction', { chat_id: chat, action: 'typing' }).catch(() => {}); }
   answer(id, text) { return this.call('answerCallbackQuery', { callback_query_id: id, ...(text ? { text } : {}) }).catch(() => {}); }
-  async photo(chat, bytes, caption, reply) {
+  photo(chat, bytes, caption, reply) { return this.send('sendPhoto', chat, 'photo', new Blob([bytes]), 'nog.png', caption, reply); }
+  /** Something you can play in the chat. */
+  voice(chat, bytes, caption) { return this.send('sendVoice', chat, 'voice', new Blob([bytes], { type: 'audio/mpeg' }), 'message.mp3', caption); }
+  async send(method, chat, what, blob, name, caption, reply) {
     const f = new FormData();
     f.set('chat_id', String(chat)); f.set('caption', caption);
     if (reply) f.set('reply_parameters', JSON.stringify({ message_id: reply, allow_sending_without_reply: true }));
-    f.set('photo', new Blob([bytes]), 'nog.png');
-    const r = await this.fetch(`${this.base}/sendPhoto`, { method: 'POST', body: f, signal: AbortSignal.timeout(40_000) }), a = await r.json().catch(() => ({}));
-    if (!a.ok) throw new TelegramError('sendPhoto', a.error_code ?? r.status, a.description ?? 'no answer');
+    f.set(what, blob, name);
+    const r = await this.fetch(`${this.base}/${method}`, { method: 'POST', body: f, signal: AbortSignal.timeout(40_000) }), a = await r.json().catch(() => ({}));
+    if (!a.ok) throw new TelegramError(method, a.error_code ?? r.status, a.description ?? 'no answer');
     return a.result;
   }
   /** Something somebody sent, as bytes. Up to 3 MB. */

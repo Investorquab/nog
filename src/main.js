@@ -11,6 +11,8 @@ import { Shelf } from './shelf.js';
 import { Nog } from './nog.js';
 import { Demo } from './demo.js';
 import { Purse } from './purse.js';
+import { Voice } from './voice.js';
+import { Album } from './album.js';
 import { Street } from './street.js';
 import { web } from './web.js';
 
@@ -20,6 +22,10 @@ export async function build(c = config(), over = {}) {
   const store = over.store ?? new Store(c.data);
   const list = over.connections ?? (await connectors(c.gateway));
   const tg = find(list, 'telegram', 'file'), files = find(list.filter((x) => /telegram/i.test(JSON.stringify(x))), 'file'), ai = find(list, c.brain);
+  const made = (what) => list.find((x) => x.provider === what)?.gateway_base_url;
+  const voice = c.voice && made('deepgram') ? new Voice(made('deepgram'), store) : null;
+  // The album is in the Box of whoever runs him, so only their own family gets one.
+  const album = c.album && made('box') ? new Album(made('box'), store) : null;
   const real = c.blank && (existsSync(c.socket) || /^https?:/.test(c.socket));
   const purse = new Purse(store, c.budget, c.judges > 0), base = ai ? new Brain(ai, { listener: c.listener, painter: c.painter }) : null;
   const brain = base?.from(purse, 'family') ?? null;
@@ -27,15 +33,15 @@ export async function build(c = config(), over = {}) {
   const shelf = new Shelf(c.data, c.base);
   const awake = real ? stayAwake : async () => {};
   const missing = brain ?? { models: {}, ask: async () => { throw new Error('no model is connected'); }, json: async () => { throw new Error('no model is connected'); }, draw: async () => null };
-  const t = tg ? new Telegram(tg, fetch, files) : null, same = { sprites, shelf, log, awake };
-  const nog = t ? new Nog({ ...same, store, telegram: t, brain: missing, config: c }) : null;
+  const t = tg ? new Telegram(tg, fetch, files) : null, same = { sprites, shelf, log, awake, voice };
+  const nog = t ? new Nog({ ...same, store, telegram: t, brain: missing, album, config: c }) : null;
   // The other groups get the cheaper writer and one picture a phone.
   const guests = base?.from(purse, 'groups', { pictures: 1 }) ?? missing;
   const jury = base?.from(purse, 'judges', { pictures: 1 }) ?? missing;
   const street = nog ? new Street({ store, main: nog, config: c, log, awake, make: (theirs, code, judge) => new Nog({ ...same, store: theirs, code, telegram: t.room(code), brain: judge ? jury : guests, config: { ...c, writer: c.demoWriter } }) }) : null;
   street?.tie(nog);
   const demo = new Demo({ ...same, store, brain: base?.from(purse, 'visitors', { pictures: 1 }) ?? null, jury: base ? jury : null, config: c, street });
-  return { c, store, nog, street, purse, demo, shelf, sprites, brain, log, has: { telegram: Boolean(tg), files: Boolean(files), model: Boolean(ai), sprites: Boolean(sprites) } };
+  return { c, store, voice, album, nog, street, purse, demo, shelf, sprites, brain, log, has: { telegram: Boolean(tg), files: Boolean(files), model: Boolean(ai), voice: Boolean(voice), album: Boolean(album), sprites: Boolean(sprites) } };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

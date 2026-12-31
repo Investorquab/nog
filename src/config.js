@@ -33,6 +33,9 @@ export function config(env = process.env) {
     judges: Math.min(number(env.NOG_JUDGES, 0), number(env.NOG_HOUSES, 0)),
     // Dollars for models, all together. 0 is no limit.
     budget: number(env.NOG_BUDGET, 0),
+    // Deepgram and Box are used when they are connected, unless these say no.
+    voice: env.NOG_VOICE !== 'no',
+    album: env.NOG_ALBUM !== 'no',
     chatPictures: env.NOG_CHAT_PICTURES !== 'no',
     settle: number(env.NOG_SETTLE_MS, 2500),
     luck: () => Math.random() < 0.4,

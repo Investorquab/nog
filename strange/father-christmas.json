@@ -109,6 +109,13 @@
     "shows": "a plate with only crumbs and a half eaten carrot on a doormat",
     "caption": "Professional courtesy"
    }
-  ]
+  ],
+  "voicemail": {
+   "from": "Elf (Night Desk)",
+   "voice": "woman",
+   "text": "It is the night desk. We have a call from number forty two. They say there are two boots in the fireplace... And they are moving. Please tell me those are not your boots. Please also put down the pie.",
+   "src": "said-father-christmas.mp3",
+   "secs": 10
+  }
  }
 }

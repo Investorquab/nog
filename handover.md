@@ -2,7 +2,7 @@
 
 For whoever picks this up next. Kept up to date with what is true, not what is planned.
 
-**As of 29 December 2026**
+**As of 31 December 2026**
 
 ## State
 
@@ -10,6 +10,8 @@ For whoever picks this up next. Kept up to date with what is true, not what is p
 | --- | --- |
 | The whole day: whisper, write, find, guess, reveal, throw away | Built. Passes against stand-ins |
 | The film | One minute, no sound. Recorded on the live page on 29 December, with a real phone. The waiting is cut out, and the film says how long it was. The README plays a smaller copy, `docs/nog-one-minute.webp`. The part with the deploy is typed out again from a real run |
+| Voicemail, through Deepgram | **Works on Fly.io on 31 December.** A visitor's phone was written, drawn, recorded and on its own Sprite in 34 seconds. The same words are read out in the group in the morning. Passes against stand-ins, and has **not** been seen on the real Telegram yet |
+| The album, through Box | Making the folder, adding, changing and reading a file work on the real Box. A whole evening passes against stand-ins. **No real page has been made yet**: that needs a day with a phone about somebody in the family |
 | The public page | **Live on Fly.io.** Rebuilt twice on 29 December. Every part is a strip with words on the left and a phone on the right: a moving chat, six phones that are written already, your own people, and a Nog to trick. Played in Chrome at 375 and 1366 px |
 | A visitor whispers and gets a real phone | **Works on Fly.io.** Four timed on 28 December: 29 to 43 seconds, with pictures. With the visitor's own people, on 29 December: 30 seconds |
 | `scripts/deploy.js` | Works. About 25 seconds to update him |
@@ -20,13 +22,13 @@ For whoever picks this up next. Kept up to date with what is true, not what is p
 | Forking, filling and destroying a Sprite from inside another | Works. 2.9 seconds to copy, fill and open one |
 | Several groups with one bot | Built. Passes against stand-ins. No second group has been added on the real Telegram |
 | Listening, notes, joining in | Built. Ten ways of saying yes, no and other things were all understood by the real model. He stayed silent in a chat about a father in hospital. On 29 December a real group switched listening on in plain words. Nobody has watched him for a whole day yet |
-| Voice notes and pictures | Built. The real models understood a recorded voice note and a picture. Fetching them from Telegram through a connector has **not** been tried: it needs a second connector |
+| Voice notes and pictures | Built. The real models understood a recorded voice note and a picture. Voice notes go through Deepgram now, if it is connected. The second Telegram connector is in place since 31 December. Nobody has sent him a real voice note yet |
 | The purse | Works on Fly.io. He writes down what each answer cost |
 | Played by real people | **One**, with three accounts |
 
 ## Next, in this order
 
-1. Change the bot's key in BotFather, put the new one in the Telegram connector, and run the deploy. Its report must say PASS for Telegram.
+1. The bot's key was changed on 31 December, and Telegram says PASS. Next: a real voice note, a real voicemail in the group, and a real page in the album. Then a new film with sound.
 2. Make the repository public, set `NOG_SOURCE` to its address and deploy again, so the page links to the guide and to `audit.md`.
 3. Post with the film, then send the form. The deadline is 2 January, 07:59 UTC.
 
@@ -35,6 +37,9 @@ After that: a second group on the real Telegram, a family that plays for a week,
 ## Decisions worth knowing
 
 - **The judges' link** is the page with `#judge=` and a code. The deploy report prints it. It goes in the form and nowhere else. Two groups and a fifth of the money are kept for whoever has it.
+- **Box refuses to delete, rename or share** through Fly.io's gateway (tried on 31 December). Uploads go to `/upload/files/content`, with `attributes` before `file`.
+- **The album is only for the main family.** It is the owner's Box, so other groups' secrets have no business in it.
+- **Nog brings his own fonts** in `src/fonts`, because a Sprite has none and the drawing library can't read the web ones.
 - **The back of a phone** answers two questions and takes no orders. The Sprite has `sudo` on it, so it must never become a command line.
 
 - **One bot, many Nogs.** A judge won't open a Fly.io account to try him. Each group has its own database file and its own Nog, so there is no query that could mix two groups up. Running your own is still the way to keep your secrets on your own account.
