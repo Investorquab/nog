@@ -2,7 +2,7 @@
 
 An internal review, not one by an outside firm. The first table ran against the stand-ins in [`test/fakes.js`](test/fakes.js), the second on Fly.io. **Nothing has been attacked on the real Telegram yet.**
 
-Last run: 31 December 2026. `npm run check`: 73 tests, 73 pass.
+Last run: 31 December 2026. `npm run check`: 74 tests, 74 pass.
 
 ## What there is to protect
 

@@ -160,3 +160,9 @@ test('a name with something invisible in it is still that name', async () => {
   const { Nog } = await import('../src/nog.js'); new Nog({ store: w.store, telegram: w.nog.t, brain: w.nog.brain, config: w.c });
   assert.deepEqual(w.store.people().map((p) => p.name), ['Mum', 'Dad', 'Kemi', 'Tobi']);
 });
+
+test('somebody who only asks whether the page is there is told yes, and nothing more', async () => {
+  const w = await world(), look = (at) => fetch(`${w.site}${at}`, { method: 'HEAD' });
+  for (const at of ['/', '/nog.mp4', '/said-dad.mp3', '/film.jpg', '/look.css']) { const r = await look(at); assert.equal(r.status, 200, at); assert.equal((await r.arrayBuffer()).byteLength, 0); }
+  for (const at of ['/demo/x/whose', '/about.json', '/ring/tick', '/tg', '/../nog.env', '/nog.env']) assert.equal((await look(at)).status, 404, at);
+});

@@ -11,6 +11,8 @@ export function web({ nog, street, store, demo, shelf, config, log = console.log
   return async (req, res) => {
     try {
       const at = place(req.url), judge = req.headers['x-judge'];
+      // Some link checkers only ask whether a page is there. They get the heads of the public files, and nothing else.
+      if (req.method === 'HEAD' && (at === '/' ? file(res, WEB, 'index.html') : (/^\/(nog\.mp4|said-[\w-]+\.mp3)$/.test(at) && play(req, res, at.slice(1))) || file(res, WEB, at.slice(1)) || file(res, SHARED, at.slice(1)))) return;
       if (req.method === 'GET') {
         if (at === '/') return file(res, WEB, 'index.html');
         if (/^\/(nog\.mp4|said-[\w-]+\.mp3)$/.test(at) && play(req, res, at.slice(1))) return;
@@ -60,6 +62,7 @@ function play(req, res, name) {
     if (!(from <= to)) { res.writeHead(416, { ...SAFE, 'content-range': `bytes */${all}` }); res.end(); return true; }
     res.writeHead(206, { ...head, 'content-range': `bytes ${from}-${to}/${all}`, 'content-length': to - from + 1 });
   } else res.writeHead(200, { ...head, 'content-length': all });
+  if (req.method === 'HEAD') { res.end(); return true; }
   createReadStream(f, { start: from, end: to }).on('error', () => res.destroy()).pipe(res);
   return true;
 }
