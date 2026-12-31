@@ -166,3 +166,12 @@ test('somebody who only asks whether the page is there is told yes, and nothing 
   for (const at of ['/', '/nog.mp4', '/said-dad.mp3', '/film.jpg', '/look.css']) { const r = await look(at); assert.equal(r.status, 200, at); assert.equal((await r.arrayBuffer()).byteLength, 0); }
   for (const at of ['/demo/x/whose', '/about.json', '/ring/tick', '/tg', '/../nog.env', '/nog.env']) assert.equal((await look(at)).status, 404, at);
 });
+
+test('when the end of a message is missing he says it again, and only once', async () => {
+  for (const [drops, says] of [[0, 1], [1, 2], [9, 2]]) {
+    const w = await world({ DEEPGRAM: '1' }); w.deepgram.drops = drops; w.models.writer = called;
+    await w.movedIn(); await w.secrets(); await w.nog.ring('morning');
+    assert.equal(w.deepgram.said.length, says);
+    assert.ok(group(w).some((m) => m.sendVoice), 'a message without its end is better than none');
+  }
+});

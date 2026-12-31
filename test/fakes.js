@@ -70,11 +70,12 @@ export class Models {
 const all = async (req) => { const l = []; for await (const c of req) l.push(c); return Buffer.concat(l); };
 /** Deepgram: says what it is given, and hears what a test tells it to. */
 export class Deepgram {
-  said = []; heard = []; fail = null; hears = () => 'Dad says five minutes away and he is in the shower';
+  said = []; heard = []; fail = null; drops = 0; hears = () => 'Dad says five minutes away and he is in the shower';
   handler = async (req, res) => {
     const at = new URL(req.url, 'http://x'), b = await all(req), q = at.searchParams;
     if (this.fail) return reply(res, this.fail, { err_code: 'no' });
     if (at.pathname === '/v1/speak') { this.said.push({ q, text: JSON.parse(b).text }); res.writeHead(200, { 'content-type': 'audio/mpeg' }); return res.end(Buffer.alloc(60_000, 7)); }
+    if (at.pathname === '/v1/listen' && q.get('language') === 'en') { const t = this.said.at(-1)?.text ?? ''; this.checked = (this.checked ?? 0) + 1; return reply(res, 200, { results: { channels: [{ alternatives: [{ transcript: this.drops-- > 0 ? t.slice(0, t.length / 2) : t }] }] } }); }
     if (at.pathname === '/v1/listen') { this.heard.push({ q, bytes: b }); return reply(res, 200, { results: { channels: [{ alternatives: [{ transcript: this.hears() }] }] } }); }
     reply(res, 404, {});
   };

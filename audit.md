@@ -2,7 +2,7 @@
 
 An internal review, not one by an outside firm. The first table ran against the stand-ins in [`test/fakes.js`](test/fakes.js), the second on Fly.io. **Nothing has been attacked on the real Telegram yet.**
 
-Last run: 31 December 2026. `npm run check`: 74 tests, 74 pass.
+Last run: 31 December 2026. `npm run check`: 75 tests, 75 pass.
 
 ## What there is to protect
 
@@ -92,6 +92,7 @@ These were sent from inside `nog-home`: to Nog directly, and to a real phone at 
 | N-8 | Medium | At eight in the evening he threw away every visitor's phone with the family's, also one that was a minute old | Visitors' phones are on a list of their own, with a time for each |
 | N-9 | High | On 31 December three new connectors were open to every Sprite, so a phone that strangers hold could have used them, Telegram's among them. Found by our own check the same day | All of them are limited to `nog-home`, and a phone was asked again: it has none |
 | N-10 | High | Somebody's name was saved with the invisible rest of an emoji in it. The second reader named the right person, and code said that this was somebody else. So on two nights all three drafts were thrown away, and the family got a strange phone | Names are compared without what can't be seen, and old ones are cleaned when he starts |
+| N-11 | Low | The voice sometimes leaves out the last sentence of a voicemail, which is where the joke is. Seen once on the live page, then 20 times out of 20 it was fine | He listens to every recording, and says it once more if the end is missing |
 
 ## Known, and left
 
