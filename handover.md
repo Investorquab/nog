@@ -10,8 +10,8 @@ For whoever picks this up next. Kept up to date with what is true, not what is p
 | --- | --- |
 | The whole day: whisper, write, find, guess, reveal, throw away | Built. Passes against stand-ins |
 | The film | Two minutes and three seconds. Nog explains himself, in a Deepgram voice, and every spoken word is on the screen too. The family scenes are drawn. The "Try it" and "Try to break him" parts were recorded on the live page on 31 December, with a phone that was written while the camera ran. The waiting (31 seconds) is cut out and the film says so. The back of the phone is Nog's own page, drawn larger, with what that phone's computer answered through the Sprites API. The reveal of Zee is drawn too, because the click missed the button. The tune is Jingle Bells (1857), made with a few lines of code. The README plays a smaller copy without sound, `docs/nog.webp` |
-| Voicemail, through Deepgram | **Works on Fly.io on 31 December.** A visitor's phone was written, drawn, recorded and on its own Sprite in 34 seconds. The same words are read out in the group in the morning. Passes against stand-ins, and has **not** been seen on the real Telegram yet |
-| The album, through Box | Making the folder, adding, changing and reading a file work on the real Box. A whole evening passes against stand-ins. **No real page has been made yet**: that needs a day with a phone about somebody in the family |
+| Voicemail, through Deepgram | **Works on Fly.io on 31 December.** A visitor's phone was written, drawn, recorded and on its own Sprite in 34 seconds. On 31 December a phone with a voicemail was out in the real group all day. Nobody has told us yet how the recording sounded there |
+| The album, through Box | Making the folder, adding, changing and reading a file work on the real Box. **The first real page was made on 31 December**: the phone went out at 7:30, he told at 20:00, its Sprite was gone, and the page was in Box three seconds later. We read it back the next day |
 | The public page | **Live on Fly.io.** Rebuilt twice on 29 December. Every part is a strip with words on the left and a phone on the right: a moving chat, six phones that are written already, your own people, and a Nog to trick. Played in Chrome at 375 and 1366 px |
 | A visitor whispers and gets a real phone | **Works on Fly.io.** Four timed on 28 December: 29 to 43 seconds, with pictures. With the visitor's own people, on 29 December: 30 seconds |
 | `scripts/deploy.js` | Works. About 25 seconds to update him |
@@ -28,8 +28,8 @@ For whoever picks this up next. Kept up to date with what is true, not what is p
 
 ## Next, in this order
 
-1. The bot's key was changed on 31 December, and Telegram says PASS. Next: a real voice note, a real voicemail in the group, and a real page in the album.
-2. Make the repository public, set `NOG_SOURCE` to its address and deploy again, so the page links to the guide and to `audit.md`.
+1. The bot's key was changed on 31 December, and Telegram says PASS. The first real page is in the album. Next: a real voice note.
+2. The repository is public since 1 January, and the page links to the guide and to `audit.md`.
 3. Post with the film, then send the form. The deadline is 2 January, 07:59 UTC.
 
 After that: a second group on the real Telegram, a family that plays for a week, and voice notes.
